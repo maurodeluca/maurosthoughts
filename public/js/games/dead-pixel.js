@@ -1,686 +1,3 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>DEAD_PIXEL.EXE — maurosthoughts</title>
-<style>
-/* Portrait blocker — require landscape on mobile */
-#mobile-block { display:none; }
-#mobile-block .title { font-size:1.4rem; letter-spacing:.15em; font-weight:bold; text-shadow:0 0 10px rgba(57,255,20,.5); }
-#mobile-block .sub { font-size:.8rem; color:#5a8a5a; letter-spacing:.1em; line-height:1.6; margin-top:1rem; }
-#mobile-block .rotate-icon {
-  font-size:4rem; display:inline-block;
-  animation:rotate-phone 2s ease-in-out infinite;
-  text-shadow:0 0 20px rgba(57,255,20,.5);
-  margin-bottom:0.5rem;
-}
-@keyframes rotate-phone {
-  0%,100%{ transform:rotate(0deg); }
-  25%{ transform:rotate(-90deg); }
-  50%,75%{ transform:rotate(-90deg); }
-}
-@media (max-width: 768px) and (orientation: portrait), (hover: none) and (pointer: coarse) and (orientation: portrait) {
-  #mobile-block { display:flex !important; position:fixed; inset:0; z-index:9999; background:#041a04; color:#39ff14; font-family:'Courier New',monospace; text-align:center; flex-direction:column; align-items:center; justify-content:center; padding:2rem; gap:1rem; }
-  #game-canvas, #hud, .screen, #crosshair, #boss-hud, #terminal-overlay, #touch-controls { visibility:hidden !important; }
-}
-
-/* ── Mobile touch controls ─────────────────────── */
-#touch-controls { display:none !important; }
-@media (max-width: 768px), (hover: none) and (pointer: coarse) {
-  #touch-controls.tc-active { display:block !important; }
-  #crosshair { display:none !important; }
-  #controls-strip { display:none !important; }
-}
-
-#touch-joystick-zone {
-  position:fixed; bottom:10px; left:10px;
-  width:140px; height:140px;
-  z-index:100; touch-action:none;
-}
-#touch-joystick-base {
-  position:absolute; bottom:0; left:0;
-  width:120px; height:120px;
-  border:2px solid rgba(57,255,20,.3);
-  border-radius:50%;
-  background:rgba(57,255,20,.04);
-}
-#touch-joystick-knob {
-  position:absolute;
-  width:44px; height:44px;
-  border:2px solid rgba(57,255,20,.6);
-  border-radius:50%;
-  background:rgba(57,255,20,.12);
-  box-shadow:0 0 8px rgba(57,255,20,.3);
-  transform:translate(-50%,-50%);
-  top:50%; left:50%;
-  pointer-events:none;
-}
-
-#touch-buttons {
-  position:fixed; bottom:10px; right:10px;
-  z-index:100; touch-action:none;
-  display:flex; flex-direction:column; gap:8px; align-items:flex-end;
-}
-.touch-btn {
-  width:56px; height:56px;
-  border:2px solid rgba(57,255,20,.4);
-  border-radius:50%;
-  background:rgba(57,255,20,.06);
-  color:rgba(57,255,20,.8);
-  font-family:'Courier New',monospace;
-  font-size:9px; font-weight:bold;
-  letter-spacing:.08em;
-  display:flex; align-items:center; justify-content:center;
-  text-shadow:0 0 6px rgba(57,255,20,.4);
-  user-select:none;
-  -webkit-user-select:none;
-  touch-action:none;
-}
-.touch-btn.active {
-  background:rgba(57,255,20,.2);
-  border-color:rgba(57,255,20,.8);
-  box-shadow:0 0 12px rgba(57,255,20,.4);
-}
-.touch-btn-fire {
-  width:56px; height:56px;
-  border-color:rgba(255,102,0,.5);
-  color:rgba(255,102,0,.9);
-  background:rgba(255,102,0,.08);
-  font-size:9px;
-  text-shadow:0 0 6px rgba(255,102,0,.4);
-}
-.touch-btn-fire.active {
-  background:rgba(255,102,0,.25);
-  border-color:rgba(255,102,0,.8);
-  box-shadow:0 0 12px rgba(255,102,0,.5);
-}
-.touch-btn-row { display:flex; gap:8px; }
-
-#touch-top-buttons {
-  position:fixed; top:10px; right:10px;
-  z-index:100; touch-action:none;
-  display:flex; gap:6px;
-}
-#touch-pause-btn {
-  position:fixed; z-index:100; touch-action:none;
-}
-.touch-btn-sm {
-  width:36px; height:36px;
-  border:1px solid rgba(57,255,20,.3);
-  border-radius:6px;
-  background:rgba(57,255,20,.04);
-  color:rgba(57,255,20,.6);
-  font-family:'Courier New',monospace;
-  font-size:8px;
-  display:flex; align-items:center; justify-content:center;
-  user-select:none;
-  -webkit-user-select:none;
-  touch-action:none;
-}
-.touch-btn-sm.active {
-  background:rgba(57,255,20,.15);
-  border-color:rgba(57,255,20,.6);
-}
-
-/* Turn zone for left/right rotation on right side of screen */
-#touch-turn-zone {
-  position:fixed; top:0; right:0;
-  width:50%; height:100%;
-  z-index:99; touch-action:none;
-  pointer-events:none;
-}
-@media (max-width: 768px), (hover: none) and (pointer: coarse) {
-  #touch-turn-zone { pointer-events:auto; }
-}
-
-/* Mobile HUD adjustments */
-@media (max-width: 768px), (hover: none) and (pointer: coarse) {
-  #hud-tl { font-size:10px !important; top:8px !important; left:8px !important; }
-  /* Move minimap to top-left, next to the Level/Fragments text */
-  #hud-tr { top:8px !important; left:130px !important; right:auto !important; text-align:left !important; padding:4px !important; }
-  #minimap { width:120px !important; height:120px !important; }
-  /* HP/Dash/Laser bars at top-right */
-  #hud-br { top:8px !important; bottom:auto !important; right:6px !important; text-align:right !important; padding:4px 6px !important; }
-  .bar-track { width:75px !important; height:5px !important; }
-  .bar-label { font-size:8px !important; letter-spacing:.1em !important; margin-bottom:1px !important; }
-  #pulse-bar-wrap .bar-label { font-size:8px !important; }
-  #hud-objective { font-size:9px !important; letter-spacing:.12em !important; top:auto !important; bottom:8px !important; left:50% !important; transform:translateX(-50%) !important; max-width:70vw; white-space:normal !important; text-align:center !important; color:#ffd700 !important; text-shadow:0 0 6px #ffd700 !important; }
-  #msg { bottom:75px !important; font-size:10px !important; left:50% !important; transform:translateX(-50%) !important; }
-  #boss-hud { bottom:75px !important; }
-  /* Title screen */
-  .s-title { font-size:clamp(26px,7vw,44px) !important; letter-spacing:.06em !important; }
-  .s-ver { letter-spacing:.1em !important; font-size:9px !important; }
-  .s-desc { font-size:11px !important; padding:0 1.2rem !important; }
-  .s-sub { display:none !important; }
-  .s-btn { font-size:12px !important; letter-spacing:.12em !important; padding:10px 20px !important; }
-  .s-label { letter-spacing:.18em !important; }
-  /* Make screens scrollable when content overflows (landscape) */
-  .screen { overflow-y:auto !important; justify-content:flex-start !important; padding:20px 10px !important; }
-  .s-title { margin-top:10px !important; margin-bottom:4px !important; }
-  .s-ver { margin-bottom:12px !important; }
-  .s-desc { margin-bottom:16px !important; line-height:1.6 !important; }
-  .hs-board { margin:6px 0 !important; }
-  .hs-board table { font-size:10px !important; }
-  #speedrun-timer { font-size:9px !important; }
-  #active-effects { font-size:8px !important; }
-  #terminal-overlay > div { padding:20px !important; margin:0 10px; }
-  #terminal-overlay > div > div:last-child { display:none; }
-  /* Pause button below MOD/active-effects in top-left */
-  #touch-pause-btn { top:160px !important; left:8px !important; }
-  #touch-top-buttons { display:none !important; }
-}
-:root {
-  --red: #b11212;
-  --red-glow: #d70e0e;
-  --cyan: #39ff14;
-  --cyan-dim: #1a7a0a;
-  --magenta: #d958db;
-  --dark: #041a04;
-  --amber: #c0c0c0;
-  --text: #d0e8d0;
-  --muted: #5a8a5a;
-}
-* { margin:0; padding:0; box-sizing:border-box; }
-html, body { width:100%; height:100%; background:var(--dark); overflow:hidden; touch-action:none; -webkit-overflow-scrolling:none; overscroll-behavior:none; }
-
-#game-canvas {
-  display:block;
-  position:fixed;
-  top:0; left:0;
-  width:100%; height:100%;
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
-}
-
-/* CRT overlays */
-#scanlines {
-  position:fixed; top:0; left:0; width:100%; height:100%;
-  pointer-events:none; z-index:10;
-  background: repeating-linear-gradient(
-    to bottom,
-    transparent 0px, transparent 2px,
-    rgba(0,15,0,0.22) 2px, rgba(0,15,0,0.22) 3px
-  );
-}
-#vignette {
-  position:fixed; top:0; left:0; width:100%; height:100%;
-  pointer-events:none; z-index:11;
-  background: radial-gradient(ellipse at 50% 50%,
-    transparent 40%, rgba(0,0,0,0.5) 75%, rgba(0,0,0,0.92) 100%);
-}
-#chromatic {
-  position:fixed; top:0; left:0; width:100%; height:100%;
-  pointer-events:none; z-index:9;
-  mix-blend-mode: screen;
-}
-#vhs-track {
-  position:fixed; left:0; width:100%; height:3px;
-  pointer-events:none; z-index:12;
-  background: rgba(255,255,255,0.08);
-  top: -10px;
-  transition: none;
-}
-#glitch-overlay {
-  position:fixed; top:0; left:0; width:100%; height:100%;
-  pointer-events:none; z-index:13;
-  opacity:0;
-  background: repeating-linear-gradient(0deg, transparent 0px, rgba(200,160,0,0.03) 1px, transparent 2px, transparent 4px);
-  mix-blend-mode: screen;
-}
-
-/* HUD */
-#hud {
-  position:fixed; top:0; left:0; width:100%; height:100%;
-  pointer-events:none; z-index:20;
-  font-family: 'Courier New', Courier, monospace;
-  color: var(--cyan);
-  font-size:13px;
-  text-shadow: 0 0 6px var(--cyan);
-}
-#crosshair {
-  position:fixed; top:50%; left:50%;
-  z-index:25; pointer-events:none;
-  width:16px; height:16px;
-  transition: transform 0.05s ease-out;
-}
-#crosshair::before, #crosshair::after {
-  content:''; position:absolute; background:rgba(57,255,20,.7);
-  box-shadow:0 0 4px rgba(57,255,20,.5);
-}
-#crosshair::before { width:2px; height:100%; left:50%; transform:translateX(-50%); }
-#crosshair::after  { height:2px; width:100%; top:50%; transform:translateY(-50%); }
-#hud-tl { position:absolute; top:14px; left:14px; line-height:1.9; }
-#speedrun-timer {
-  font-size:11px; letter-spacing:.1em; margin-top:6px;
-  color:var(--amber); opacity:.7;
-}
-#speedrun-timer .sr-total { color:var(--cyan); font-size:13px; opacity:1; }
-#speedrun-timer .sr-level { font-size:9px; opacity:.5; }
-#split-display {
-  margin:10px 0; text-align:center; font-size:10px; letter-spacing:.1em;
-  color:var(--muted); line-height:1.8;
-}
-#split-display .split-row { display:flex; justify-content:center; gap:20px; }
-#split-display .split-lbl { color:var(--amber); opacity:.5; }
-#split-display .split-time { color:var(--cyan); }
-#hud-tr { position:absolute; top:14px; right:14px; text-align:right; padding:8px 10px; }
-#hud-br {
-  position:absolute; bottom:14px; right:14px; text-align:right; padding:8px 10px;
-}
-.bar-label { font-size:10px; letter-spacing:.15em; opacity:.65; margin-bottom:3px; }
-.bar-track {
-  width:110px; height:7px;
-  background:rgba(57,255,20,.08);
-  border:1px solid rgba(57,255,20,.3);
-  margin-left:auto;
-  margin-bottom:6px;
-  transition:width .5s ease;
-}
-.bar-fill { height:100%; transition:width .25s, background .25s; margin-left:auto; }
-#hp-fill { background:var(--cyan); }
-#dash-fill { background:var(--magenta); }
-#pulse-fill { background:var(--amber); }
-
-#msg {
-  position:absolute; bottom:72px; left:50%; transform:translateX(-50%);
-  background:rgba(13,13,13,.92);
-  border:1px solid gold;
-  padding:8px 22px; font-size:12px;
-  letter-spacing:.08em; white-space:nowrap;
-  display:none;
-  color:gold;
-  text-shadow: 0 0 8px gold;
-  animation:blink-border 1s step-start infinite;
-}
-@keyframes blink-border {
-  0%,100%{border-color:gold;}
-  50%{border-color:transparent;}
-}
-/* hint replaced by controls-strip */
-#hud-objective {
-  position:absolute; top:20px; left:50%; transform:translateX(-50%);
-  font-size:12px; letter-spacing:.25em; opacity:.4;
-  color:var(--red-glow);
-  text-shadow:0 0 6px var(--red-glow);
-  white-space:nowrap;
-}
-
-.t-flash {
-  position:fixed; top:50%; left:50%;
-  transform:translate(-50%,-50%);
-  font-family:'Courier New',Courier,monospace;
-  font-size:clamp(15px,3vw,22px);
-  color:var(--cyan);
-  z-index:80; text-align:center;
-  pointer-events:none;
-  text-shadow:0 0 18px var(--cyan), 0 0 40px rgba(0,229,255,0.3);
-  animation:tf 2.2s ease-in-out forwards;
-  max-width:80vw;
-}
-@keyframes tf {
-  0%{opacity:0;transform:translate(-50%,-44%) scaleX(1.3);}
-  8%{opacity:1;transform:translate(-50%,-50%) scaleX(1);}
-  12%{transform:translate(-48%,-50%) scaleX(1);}
-  15%{transform:translate(-52%,-50%) scaleX(1);}
-  18%{transform:translate(-50%,-50%) scaleX(1);}
-  72%{opacity:1;}
-  100%{opacity:0;transform:translate(-50%,-57%);}
-}
-
-/* Level flash */
-.level-flash {
-  position:fixed; top:50%; left:50%;
-  transform:translate(-50%,-50%);
-  font-family:'Courier New',Courier,monospace;
-  font-size:clamp(28px,6vw,52px);
-  letter-spacing:.3em;
-  color:var(--red-glow);
-  z-index:90; text-align:center;
-  pointer-events:none;
-  text-shadow:0 0 30px var(--red-glow), 0 0 60px rgba(177,18,18,0.5);
-  animation:lf 2.5s ease-in-out forwards;
-}
-@keyframes lf {
-  0%{opacity:0;transform:translate(-50%,-50%) scale(0.5);}
-  15%{opacity:1;transform:translate(-50%,-50%) scale(1.1);}
-  25%{transform:translate(-50%,-50%) scale(1);}
-  70%{opacity:1;}
-  100%{opacity:0;transform:translate(-50%,-50%) scale(1.2);}
-}
-
-.screen {
-  position:fixed; top:0; left:0; width:100%; height:100%;
-  background:rgba(10,10,10,.96);
-  display:flex; flex-direction:column;
-  align-items:center; justify-content:center;
-  z-index:60;
-  font-family:'Courier New',Courier,monospace;
-  color:var(--cyan);
-}
-.screen.off { display:none; }
-
-.s-label { font-size:11px; letter-spacing:.35em; opacity:.4; margin-bottom:10px; color:var(--muted); text-shadow:none; }
-.s-title {
-  font-size:clamp(44px,10vw,80px);
-  letter-spacing:.18em;
-  color:var(--red-glow);
-  text-shadow:0 0 24px var(--red-glow), 0 0 60px rgba(177,18,18,0.4);
-  animation:flicker 4s infinite;
-  margin-bottom:6px;
-}
-@keyframes flicker {
-  0%,88%,90%,92%,100%{opacity:1;}
-  89%{opacity:.2;}
-  91%{opacity:.6;}
-}
-.s-ver { font-size:10px; letter-spacing:.3em; opacity:.3; margin-bottom:36px; color:var(--muted); text-shadow:none; }
-.s-desc {
-  font-size:clamp(11px,1.6vw,13px);
-  max-width:420px; text-align:center;
-  line-height:2; opacity:.65;
-  letter-spacing:.04em; margin-bottom:42px;
-  color:var(--text); text-shadow:none;
-}
-.s-btn {
-  font-family:inherit; font-size:clamp(12px,2vw,15px);
-  letter-spacing:.2em; color:var(--cyan);
-  background:transparent; border:1px solid var(--cyan);
-  padding:11px 30px; cursor:pointer;
-  text-shadow:0 0 8px var(--cyan);
-  animation:blink-btn 1.4s step-start infinite;
-  transition: background .15s;
-}
-.s-btn:hover { background:rgba(0,229,255,.08); opacity:1 !important; }
-@keyframes blink-btn { 0%,100%{opacity:1;} 50%{opacity:.25;} }
-
-.s-btn.red { color:var(--red-glow); border-color:var(--red-glow); text-shadow:0 0 8px var(--red-glow); }
-.s-btn.red:hover { background:rgba(255,0,64,.08); }
-#go-title .s-title { color:var(--red-glow); text-shadow:0 0 24px var(--red-glow); }
-
-.s-sub {
-  font-size:12px; letter-spacing:.12em;
-  opacity:0; color:var(--cyan);
-  text-shadow:0 0 8px var(--cyan);
-  animation: sub-in 1.8s ease 1.2s forwards;
-  margin-top:18px;
-}
-@keyframes sub-in { 0%{opacity:0;transform:translateY(4px);} 100%{opacity:.5;transform:translateY(0);} }
-
-#minimap {
-  display:block; margin-left:auto;
-  opacity:.85; image-rendering:pixelated;
-  border:1px solid rgba(57,255,20,.45);
-  box-shadow:0 0 8px rgba(57,255,20,.15), inset 0 0 12px rgba(0,0,0,.4);
-  border-radius:2px;
-}
-#active-effects {
-  margin-top:6px; font-family:'Courier New',monospace;
-  font-size:9px; letter-spacing:.12em; text-align:left;
-  opacity:.55;
-}
-
-#controls-strip {
-  position:absolute; bottom:20px; left:15px;
-  display:flex; flex-direction:column; gap:3px;
-  font-family:'Courier New',Courier,monospace;
-  font-size:10px; letter-spacing:.18em; opacity:.6;
-  line-height:1.5;
-  text-shadow:0 0 4px var(--magenta);
-  border:1px solid rgba(255,0,128,.3);
-  padding:8px 12px;
-  box-shadow:0 0 8px rgba(255,0,128,.1);
-}
-#controls-strip .ck { color:var(--magenta); white-space:nowrap; }
-#controls-strip .ck .k { color:var(--magenta); opacity:1; }
-#controls-strip .ck.dash-on { opacity:1; text-shadow:0 0 8px var(--magenta); }
-#controls-strip .ck.dash-on .k { opacity:1; }
-
-#shake-wrap {
-  position:fixed; top:0; left:0; width:100%; height:100%;
-  z-index:1;
-}
-
-/* High score board */
-.hs-board { margin:12px 0; text-align:center; }
-.hs-board table {
-  margin:0 auto; border-spacing:0; font-family:'Courier New',Courier,monospace;
-  font-size:12px; letter-spacing:.12em;
-}
-.hs-board th {
-  color:var(--amber); font-size:9px; letter-spacing:.25em; opacity:.5;
-  padding:0 12px 6px; text-shadow:none; font-weight:normal;
-}
-.hs-board td {
-  padding:2px 12px; color:var(--cyan); opacity:.8;
-  text-shadow:0 0 4px var(--cyan-dim);
-}
-.hs-board td.hs-rank { color:var(--amber); opacity:.5; }
-.hs-board td.hs-new { color:var(--red-glow); text-shadow:0 0 8px var(--red-glow); animation:blink-btn 1s step-start infinite; }
-.hs-board .hs-empty { opacity:.2; }
-
-.hs-entry {
-  text-align:center; margin:14px 0;
-  font-family:'Courier New',Courier,monospace;
-}
-.hs-entry-label {
-  font-size:10px; letter-spacing:.2em; color:var(--amber); opacity:.6;
-  margin-bottom:8px;
-}
-.hs-entry-input {
-  display:inline-flex; gap:6px; margin-bottom:10px;
-}
-.hs-char {
-  width:28px; height:34px; background:rgba(57,255,20,.06);
-  border:1px solid rgba(57,255,20,.3);
-  color:varrgba(57,255,20,.3); font-family:'Courier New',Courier,monospace;
-  font-size:20px; text-align:center; line-height:34px;
-  text-shadow:0 0 6px rgba(57,255,20,.3);
-  cursor:pointer; user-select:none;
-}
-.hs-char:hover { background:rgba(57,255,20,.12); }
-.hs-confirm {
-  font-family:inherit; font-size:11px; letter-spacing:.15em;
-  color:rgba(57,255,20,.3); background:transparent;
-  border:1px solid rgba(57,255,20,.3); padding:6px 18px;
-  cursor:pointer; text-shadow:0 0 6px rgba(57,255,20,.3);
-  margin-left:8px;
-}
-.hs-confirm:hover { background:rgba(57,255,20,.08); }
-</style>
-</head>
-<body>
-
-<div id="mobile-block">
-  <div class="rotate-icon">📱</div>
-  <div class="title">ROTATE YOUR DEVICE</div>
-  <div class="sub">
-    DEAD_PIXEL.EXE REQUIRES<br>
-    LANDSCAPE MODE<br><br>
-    ╔══════════╗<br>
-    ║&nbsp; ⟳ &nbsp;║<br>
-    ╚══════════╝
-  </div>
-</div>
-
-<!-- Touch Controls -->
-<div id="touch-controls">
-  <div id="touch-turn-zone"></div>
-  <div id="touch-joystick-zone">
-    <div id="touch-joystick-base">
-      <div id="touch-joystick-knob"></div>
-    </div>
-  </div>
-  <div id="touch-buttons">
-    <div class="touch-btn-row">
-      <div class="touch-btn" id="tbtn-dash">DASH</div>
-      <div class="touch-btn" id="tbtn-hop">HOP</div>
-    </div>
-    <div class="touch-btn-row">
-      <div class="touch-btn touch-btn-fire" id="tbtn-fire">FIRE</div>
-      <div class="touch-btn" id="tbtn-reload">RLD</div>
-      <div class="touch-btn" id="tbtn-interact">ACT</div>
-    </div>
-    <div class="touch-btn-row">
-      <div class="touch-btn" id="tbtn-map">MAP</div>
-      <div class="touch-btn" id="tbtn-scan">SCN</div>
-    </div>
-  </div>
-  <div id="touch-pause-btn">
-    <div class="touch-btn-sm" id="tbtn-pause">| |</div>
-  </div>
-</div>
-
-<div id="shake-wrap">
-  <canvas id="game-canvas"></canvas>
-</div>
-<div id="crosshair"></div>
-<div id="gun-flash" style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(255,120,0,0.12);pointer-events:none;z-index:9;opacity:0;transition:opacity 0.05s"></div>
-<div id="scanlines"></div>
-<div id="vignette"></div>
-<div id="chromatic"></div>
-<div id="vhs-track"></div>
-<div id="glitch-overlay"></div>
-
-<div id="hud">
-  <div id="hud-objective">OBJECTIVE: COLLECT ALL FRAGMENTS AND ESCAPE</div>
-  <div id="hud-tl">
-    <div>LEVEL: <span id="level-disp">1</span></div>
-    <div>FRAGMENTS: <span id="score-disp">0</span>/<span id="max-disp">7</span></div>
-    <div>SCORE: <span id="pts-disp">0</span></div>
-    <div>STATUS: <span id="status-disp">PROCESSING</span></div>
-    <div id="speedrun-timer">
-      <div class="sr-total">⏱ <span id="timer-total">00:00.0</span></div>
-      <div class="sr-level">LEVEL: <span id="timer-level">00:00.0</span></div>
-    </div>
-    <div id="active-effects"></div>
-  </div>
-  <div id="hud-tr">
-    <canvas id="minimap" width="90" height="90"></canvas>
-  </div>
-  <div id="hud-br">
-    <div class="bar-label">INTEGRITY</div>
-    <div class="bar-track" id="hp-track"><div class="bar-fill" id="hp-fill" style="width:100%"></div></div>
-    <div class="bar-label">DASH</div>
-    <div class="bar-track"><div class="bar-fill" id="dash-fill" style="width:100%"></div></div>
-    <div id="pulse-bar-wrap" style="display:none">
-      <div class="bar-label">LASER <span id="laser-pips" style="letter-spacing:2px">■ ■ ■</span></div>
-      <div class="bar-track"><div class="bar-fill" id="pulse-fill" style="width:100%"></div></div>
-    </div>
-  </div>
-  <div id="msg"></div>
-  <div id="controls-strip">
-    <span class="ck"><span class="k">WASD</span> MOVE</span>
-    <span class="ck" id="dash-ind"><span class="k">SHIFT</span> DASH</span>
-    <span class="ck"><span class="k">E / CLICK</span> LASER</span>
-    <span class="ck"><span class="k">R</span> RELOAD</span>
-    <span class="ck"><span class="k">SPACE</span> HOP</span>
-    <span class="ck"><span class="k">F</span> TERMINAL</span>
-    <span class="ck"><span class="k">M</span> MAP</span>
-    <span class="ck"><span class="k">T</span> SCAN</span>
-  </div>
-</div>
-
-<!-- TITLE -->
-<div class="screen" id="scr-title">
-  <div class="s-label">MAUROSTHOUGHTS PRESENTS</div>
-  <div class="s-title">DEAD_PIXEL.EXE</div>
-  <div class="s-ver">DEAD_PIXEL.EXE &nbsp;v3.0.0 &nbsp;©&nbsp; 1999</div>
-  <div class="s-desc">
-    You are a thought.<br>
-    Navigate the system.<br>
-    Collect all fragments before the metrics find you.<br>
-    <br><span style="opacity:.45">Each level deeper. Each escape harder.</span>
-  </div>
-  <button class="s-btn" id="btn-start">▶ &nbsp;INITIALIZE</button>
-  <div class="s-sub">WASD MOVE &nbsp;·&nbsp; SHIFT DASH &nbsp;·&nbsp; E/CLICK LASER &nbsp;·&nbsp; R RELOAD &nbsp;·&nbsp; SPACE HOP</div>
-  <div id="title-scores" class="hs-board" style="margin-top:18px"></div>
-</div>
-
-<!-- GAME OVER -->
-<div class="screen off" id="scr-go">
-  <div id="go-title">
-    <div class="s-label" style="color:var(--red-glow)">SYSTEM FAILURE</div>
-    <div class="s-title" style="color:var(--red-glow);text-shadow:0 0 24px var(--red-glow),0 0 60px rgba(177,18,18,.4)">MEASURED.</div>
-  </div>
-  <div style="font-size:13px;opacity:.65;margin:14px 0 20px;text-align:center;line-height:2.1;color:var(--text);text-shadow:none;">
-    You were quantified.<br>
-    You were found insufficient.<br>
-    <span id="go-level" style="font-size:10px;opacity:.4;letter-spacing:.15em;color:var(--muted)">REACHED DEPTH: 1</span><br>
-    <span id="go-score" style="font-size:14px;letter-spacing:.2em;color:var(--amber);text-shadow:0 0 8px var(--amber)">SCORE: 0</span><br>
-    <span id="go-terminals" style="font-size:10px;opacity:.5;letter-spacing:.15em;color:var(--cyan);text-shadow:0 0 6px var(--cyan)"></span>
-  </div>
-  <button class="s-btn red" id="btn-restart" style="margin-bottom:18px">↩ &nbsp;REINITIALIZE</button>
-  <div id="go-splits" class="split-display" style="margin-bottom:14px"></div>
-  <div id="go-entry" class="hs-entry" style="display:none;margin-bottom:10px"></div>
-  <div id="go-scores" class="hs-board" style="margin-top:6px"></div>
-</div>
-
-<!-- WIN (level complete) -->
-<div class="screen off" id="scr-win">
-  <div class="s-label" id="win-label">LEVEL COMPLETE</div>
-  <div class="s-title" id="win-title" style="font-size:clamp(42px,10vw,72px);color:var(--cyan);text-shadow:0 0 24px var(--cyan),0 0 60px rgba(0,229,255,.3)">ESCAPED.</div>
-  <div id="win-desc" style="font-size:13px;opacity:.65;margin:14px 0 20px;text-align:center;line-height:2.1;color:var(--text);text-shadow:none;">
-    <span id="win-flavor">Fragment recovered. Going deeper.</span><br>
-    <span id="win-feature" style="font-size:11px;opacity:.6;color:var(--magenta);letter-spacing:.1em"></span><br>
-    <span id="win-depth" style="font-size:10px;opacity:.4;letter-spacing:.15em;color:var(--muted)"></span>
-  </div>
-  <div id="win-splits" style="margin-bottom:18px"></div>
-  <div id="win-hs-entry" class="hs-entry" style="display:none"></div>
-  <div id="win-hs-scores" class="hs-board" style="display:none"></div>
-  <button class="s-btn" id="btn-next">▶ &nbsp;GO DEEPER</button>
-</div>
-
-<!-- PAUSE -->
-<div class="screen off" id="scr-pause">
-  <div class="s-label">SYSTEM HALTED</div>
-  <div class="s-title" style="font-size:clamp(36px,8vw,64px);color:var(--amber);text-shadow:0 0 24px var(--amber),0 0 60px rgba(255,170,0,.3)">PAUSED</div>
-  <div style="font-size:12px;opacity:.5;margin:18px 0 38px;text-align:center;line-height:2.1;color:var(--text);text-shadow:none;letter-spacing:.08em;">
-    DEPTH: <span id="pause-level">1</span> &nbsp;|&nbsp; FRAGMENTS: <span id="pause-score">0</span>/<span id="pause-max">7</span> &nbsp;|&nbsp; INTEGRITY: <span id="pause-hp">100</span>%<br>
-    SCORE: <span id="pause-pts">0</span>
-  </div>
-  <button class="s-btn" id="btn-resume" style="margin-bottom:14px">▶ &nbsp;RESUME</button>
-  <button class="s-btn" id="btn-sound" style="margin-bottom:14px">♪ &nbsp;SOUND: ON</button>
-  <button class="s-btn red" id="btn-quit">✕ &nbsp;QUIT TO TITLE</button>
-  <div class="s-sub" style="opacity:.35;margin-top:24px;animation:none">ESC TO RESUME</div>
-</div>
-
-<!-- TERMINAL OVERLAY -->
-<div id="terminal-overlay" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,8,0,0.92);z-index:50;align-items:center;justify-content:center;flex-direction:column;font-family:'Courier New',monospace;">
-  <div style="border:2px solid #39ff14;padding:30px 40px;max-width:500px;background:rgba(0,20,0,0.8);box-shadow:0 0 40px rgba(57,255,20,0.3);">
-    <div style="color:#39ff14;font-size:10px;letter-spacing:0.2em;margin-bottom:12px;opacity:0.6">▸ AUDIO LOG RECOVERED</div>
-    <div id="terminal-text" style="color:#39ff14;font-size:13px;line-height:1.8;min-height:80px;text-shadow:0 0 8px rgba(57,255,20,0.5)"></div>
-    <div style="color:#39ff14;font-size:9px;opacity:0.4;margin-top:16px;letter-spacing:0.15em">PRESS [F] TO CLOSE</div>
-  </div>
-</div>
-
-<!-- BOSS HP BAR -->
-<div id="boss-hud" style="display:none;position:fixed;bottom:40px;left:50%;transform:translateX(-50%);z-index:12;text-align:center;font-family:'Courier New',monospace;">
-  <div style="color:#ff4444;font-size:10px;letter-spacing:0.2em;text-shadow:0 0 8px rgba(255,0,0,0.5);margin-bottom:4px">▸ SYSTEM GUARDIAN</div>
-  <div style="width:280px;height:8px;background:rgba(255,0,0,0.15);border:1px solid rgba(255,0,0,0.4);">
-    <div id="boss-hp-fill" style="width:100%;height:100%;background:linear-gradient(90deg,#ff0000,#ff4444);transition:width 0.3s;"></div>
-  </div>
-</div>
-
-<!-- ACTIVE EFFECTS -->
-
-
-<!-- MODIFIER SELECTION -->
-<div class="screen off" id="scr-mods">
-  <div class="s-label">SYSTEM CALIBRATION</div>
-  <div class="s-title" style="font-size:clamp(28px,6vw,48px);color:var(--amber);text-shadow:0 0 18px var(--amber)">RUN MODIFIER</div>
-  <div style="font-size:11px;opacity:.5;margin:12px 0 24px;color:var(--text);letter-spacing:.08em">
-    Optional challenge — affects score multiplier
-  </div>
-  <div id="mod-list" style="display:flex;flex-direction:column;gap:10px;align-items:center;margin-bottom:24px"></div>
-  <button class="s-btn" id="btn-no-mod">▶ &nbsp;NO MODIFIER (1.0x)</button>
-</div>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/BufferGeometryUtils.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script>
 // ═══════════════════════════════════════════════════════════
 //  DEAD_PIXEL_LINE.EXE v1 — PS1 techno maze crawler + infinite w
 // ═══════════════════════════════════════════════════════════
@@ -715,9 +32,10 @@ const RUN_MODS = [
 
 // ── Level themes ──────────────────────────────────────────
 const LEVEL_THEMES = [
-  // 1-2: PCB GREEN — familiar circuits
-  { bg:0x041a04, floor:0x0a1e0a, wall:0x0d2a0d, ui:'#39ff14', uiHex:0x39ff14, fog:0x041a04, emFloor:0x010a01, emWall:0x010801, name:'PCB GREEN' },
-  { bg:0x041a04, floor:0x0a1e0a, wall:0x0d2a0d, ui:'#39ff14', uiHex:0x39ff14, fog:0x041a04, emFloor:0x010a01, emWall:0x010801, name:'PCB GREEN' },
+  // 1-2: REDLINE — the site's own palette: black, warm white, one red. Deeper levels are the
+  // system overwriting you, so the colours drift further from home.
+  { bg:0x0d0d0d, floor:0x201a19, wall:0x3e2e2b, ui:'#efe6dc', uiHex:0xffe4cc, accent:0xd0202a, accent2:0xcfc4b8, amb:0x2c2222, fog:0x0f0d0d, emFloor:0x080505, emWall:0x0e0808, name:'REDLINE' },
+  { bg:0x0d0d0d, floor:0x201a19, wall:0x3e2e2b, ui:'#efe6dc', uiHex:0xffe4cc, accent:0xd0202a, accent2:0xcfc4b8, amb:0x2c2222, fog:0x0f0d0d, emFloor:0x080505, emWall:0x0e0808, name:'REDLINE' },
   // 3-4: AMBER GOLD — deeper circuits
   { bg:0x1a1400, floor:0x2a1e0a, wall:0x2a2210, ui:'#ffc107', uiHex:0xffc107, fog:0x1a1400, emFloor:0x0a0800, emWall:0x0a0700, name:'AMBER GOLD' },
   { bg:0x1a1400, floor:0x2a1e0a, wall:0x2a2210, ui:'#ffc107', uiHex:0xffc107, fog:0x1a1400, emFloor:0x0a0800, emWall:0x0a0700, name:'AMBER GOLD' },
@@ -748,7 +66,54 @@ const LEVEL_THEMES = [
   // 20: FINAL BOSS (GOLD TERMINUS)
   { bg:0x1a1400, floor:0x2a2008, wall:0x2a2410, ui:'#ffd700', uiHex:0xffd700, fog:0x1a1400, emFloor:0x0a0800, emWall:0x0a0800, name:'GOLD TERMINUS' },
 ];
-function getTheme(lvl){ return LEVEL_THEMES[Math.min(lvl-1, LEVEL_THEMES.length-1)]; }
+function getTheme(lvl){ return LEVEL_THEMES[Math.max(0, Math.min(lvl-1, LEVEL_THEMES.length-1))]; }
+
+// Debug keys (L = jump to level, G = god mode) only exist with ?debug in the URL, and any run
+// that uses them is kept off the leaderboard.
+const DEBUG = new URLSearchParams(location.search).has('debug');
+let runUnranked = false;
+
+// Daily run: the same seeded mazes for everyone today, with its own leaderboard.
+let dailyMode = false;
+const todayKey = () => new Date().toISOString().slice(0, 10);
+const dailySeed = [...todayKey()].reduce((h, ch) => (Math.imul(h, 31) + ch.charCodeAt(0)) | 0, 7);
+function seedRandom(seed){
+  const real = Math.random;
+  let t = seed >>> 0;
+  Math.random = () => {
+    t = (t + 0x6d2b79f5) | 0;
+    let r = Math.imul(t ^ (t >>> 15), 1 | t);
+    r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r;
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  };
+  return () => { Math.random = real; };
+}
+
+// Reduced motion: no screen shake, VHS tracking or chromatic glitching. Follows the OS
+// setting until the player chooses in the pause menu.
+let reduceMotion = localStorage.getItem('dp-motion')
+  ? localStorage.getItem('dp-motion') === 'reduced'
+  : matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.documentElement.classList.toggle('dp-reduce-motion', reduceMotion);
+
+// Per-theme colours used while building the world, the HUD and the minimap.
+let ACC = 0xd0202a;        // accent: exit, LEDs, wall lights, beacons
+let ACC2 = 0xcfc4b8;       // secondary accent (was amber)
+let LIGHT = 0xffe4cc;      // player light
+let UI_CSS = '#efe6dc', UI_RGB = '239,230,220';
+const hexToRgb = (h) => [(h >> 16) & 255, (h >> 8) & 255, h & 255].join(',');
+function applyThemeColours(theme){
+  ACC = theme.accent ?? theme.uiHex;
+  ACC2 = theme.accent2 ?? 0xc8a000;
+  LIGHT = theme.uiHex;
+  UI_CSS = theme.ui;
+  UI_RGB = hexToRgb(parseInt(theme.ui.slice(1), 16));
+  const root = document.documentElement.style;
+  root.setProperty('--cyan', theme.ui);
+  root.setProperty('--ui-rgb', UI_RGB);
+  root.setProperty('--acc', '#' + ACC.toString(16).padStart(6, '0'));
+  root.setProperty('--acc-rgb', hexToRgb(ACC));
+}
 
 // ── Additional global state ───────────────────────────────
 let TRAP_CELLS = [];          // [[r,c], ...]
@@ -824,17 +189,21 @@ firebase.initializeApp({
   appId: "1:970162498167:web:88e74849ffe2367f83b472"
 });
 const db = firebase.database();
-const scoresRef = db.ref('highscores');
+const allTimeRef = db.ref('highscores');
+const dailyRef = () => db.ref('daily/' + todayKey());
+// Which board the current run (and the title screen) shows.
+let boardMode = 'all';
+const boardRef = (mode = boardMode) => mode === 'daily' ? dailyRef() : allTimeRef;
+const escapeHtml = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 
 // ── High score system (Firebase Realtime DB) ──────────────
 const HS_MAX = 8;
 let cachedScores = []; // local cache so UI is snappy
 
-function loadScores() {
-  // Force server fetch with .get(), fall back to .once('value')
-  const doFetch = typeof scoresRef.get === 'function'
-    ? scoresRef.get()
-    : scoresRef.once('value');
+function loadScores(mode = boardMode) {
+  // Only the top entries are fetched; the database keeps every run.
+  const q = boardRef(mode).orderByChild('pts').limitToLast(HS_MAX);
+  const doFetch = typeof q.get === 'function' ? q.get() : q.once('value');
   return doFetch.then(snap => {
     const arr = [];
     snap.forEach(child => {
@@ -851,22 +220,13 @@ function loadScores() {
 }
 
 function insertScore(initials, pts) {
-  // Push to Firebase; returns a promise
-  return scoresRef.push({
+  // Database rules accept new entries only (no edits or deletes), so there is no pruning here.
+  return boardRef().push({
     name: initials.toUpperCase(),
     pts,
     depth: currentLevel,
     date: Date.now()
-  }).then(() => loadScores()).then(scores => {
-    // Prune: if more than HS_MAX entries, remove the lowest
-    if (scores.length > HS_MAX) {
-      const toRemove = scores.slice(HS_MAX);
-      const updates = {};
-      toRemove.forEach(s => { if(s.key) updates[s.key] = null; });
-      return scoresRef.update(updates).then(() => loadScores());
-    }
-    return scores;
-  }).catch(err => {
+  }).then(() => loadScores()).catch(err => {
     console.warn('Firebase write failed:', err);
     return cachedScores;
   });
@@ -881,16 +241,18 @@ function getRunScore() {
 }
 
 async function isHighScore(pts) {
+  if (runUnranked) return false;
   const scores = await loadScores();
   return scores.length < HS_MAX || pts > (scores[scores.length - 1]?.pts || 0);
 }
 
-function renderScoreTable(container, highlightPts) {
+function renderScoreTable(container, highlightPts, mode = boardMode) {
   // Show loading shimmer, then fetch
   container.innerHTML = '<div style="font-size:10px;letter-spacing:.15em;opacity:.3;color:var(--muted)">LOADING SCORES...</div>';
-  loadScores().then(scores => {
+  loadScores(mode).then(scores => {
     if (scores.length === 0) {
-      container.innerHTML = '<div style="font-size:10px;letter-spacing:.15em;opacity:.3;color:var(--muted)">NO HIGH SCORES YET</div>';
+      container.innerHTML = '<div style="font-size:10px;letter-spacing:.15em;opacity:.3;color:var(--muted)">'
+        + (mode === 'daily' ? 'NO RUNS TODAY YET. BE THE FIRST.' : 'NO HIGH SCORES YET') + '</div>';
       return;
     }
     let html = '<table><tr><th>RNK</th><th>NAME</th><th>SCORE</th><th>DEPTH</th></tr>';
@@ -900,7 +262,7 @@ function renderScoreTable(container, highlightPts) {
         const s = scores[i];
         const isNew = (s.pts === highlightPts && i === scores.findIndex(x => x.pts === highlightPts));
         const cls = isNew ? ' class="hs-new"' : '';
-        html += `<tr><td class="hs-rank">${String(i+1).padStart(2,'0')}.</td><td${cls}>${s.name}</td><td${cls}>${String(s.pts).padStart(7,'0')}</td><td${cls}>LV${s.depth}</td></tr>`;
+        html += `<tr><td class="hs-rank">${String(i+1).padStart(2,'0')}.</td><td${cls}>${escapeHtml(s.name)}</td><td${cls}>${String(Number(s.pts)||0).padStart(7,'0')}</td><td${cls}>LV${Number(s.depth)||0}</td></tr>`;
       } else {
         html += `<tr class="hs-empty"><td class="hs-rank">${String(i+1).padStart(2,'0')}.</td><td>---</td><td>0000000</td><td>LV0</td></tr>`;
       }
@@ -1088,8 +450,113 @@ const PHRASE_POOLS = [
   ],
 ];
 
+// Fragments are lines from the essays on maurosthoughts: each band of levels draws from one.
+const ESSAYS = [
+  {
+    "slug": "manifesto",
+    "title": "On the broken hiring system",
+    "levels": [
+      1,
+      5
+    ],
+    "lines": [
+      "What we test for is mostly a proxy.",
+      "As if competence is static.",
+      "As if growth is suspicious.",
+      "Character and context are no longer valued.",
+      "That is not assessment.",
+      "That is extraction.",
+      "How many times do you need to justify a pivot?",
+      "It's the nature of complex human work.",
+      "Not with interviews. Not with tests.",
+      "Some still get it right.",
+      "Silence is part of the problem.",
+      "It does not need to be dehumanising.",
+      "Work matters, but it is not everything.",
+      "You are not broken. The system is."
+    ]
+  },
+  {
+    "slug": "cancer",
+    "title": "On inevitable cellular evolution",
+    "levels": [
+      6,
+      10
+    ],
+    "lines": [
+      "It is Darwinian evolution happening inside the body.",
+      "Cells compete, cooperate, and exploit.",
+      "Cancer does not aim for elegance.",
+      "It exploits whatever works locally.",
+      "Divide when needed.",
+      "Specialize for the organism.",
+      "Die when damaged.",
+      "DNA replication is imperfect.",
+      "Mutation can never be zero.",
+      "Errors are inevitable.",
+      "Selection operates at multiple levels.",
+      "Multicellular life is not flawed, but fragile.",
+      "Cancer is not a bug in the code.",
+      "Work with evolution, not against it."
+    ]
+  },
+  {
+    "slug": "anonymity",
+    "title": "On the architecture of anonymity and absence",
+    "levels": [
+      11,
+      15
+    ],
+    "lines": [
+      "Who are you?",
+      "Wait, maybe I am nobody.",
+      "Every interaction is asking for my name.",
+      "Recorded, indexed, and filed away.",
+      "Identity is a commodity.",
+      "An entry fee for participation.",
+      "Their absence wasn't a gimmick.",
+      "It was part of the design.",
+      "Opinions linked to profiles.",
+      "Profile attached to reputation.",
+      "It was about freedom.",
+      "Some ideas grow best in the dark.",
+      "Incognito mode.",
+      "The most radical thing you can be is nobody."
+    ]
+  },
+  {
+    "slug": "existence",
+    "title": "On a life that happens",
+    "levels": [
+      16,
+      20
+    ],
+    "lines": [
+      "I did not arrive with instructions.",
+      "No permanent self.",
+      "And yet, something is happening.",
+      "The inside receives signals.",
+      "The outside responds.",
+      "A point of view appears.",
+      "That connection is what it feels like to be alive.",
+      "The room began to feel wider.",
+      "Existence is not something you possess.",
+      "It is something that happens.",
+      "Storms do not persist.",
+      "Flames do not persist.",
+      "Yet, they still happen.",
+      "Not a loss, but a responsibility."
+    ]
+  }
+];
+function essayForLevel(lvl) {
+  return ESSAYS.find(e => lvl >= e.levels[0] && lvl <= e.levels[1]) || ESSAYS[ESSAYS.length - 1];
+}
+
 function getPhrasesForLevel(lvl) {
-  const pool = PHRASE_POOLS[(lvl - 1) % PHRASE_POOLS.length];
+  const essay = essayForLevel(lvl);
+  // Mostly essay lines, with the occasional line from the game's own pools for texture.
+  const pool = [...essay.lines.map(l => '"' + l + '"'), ...PHRASE_POOLS[(lvl - 1) % PHRASE_POOLS.length].slice(0, 3)];
   // Shuffle and pick numFragments
   const shuffled = [...pool].sort(() => Math.random() - 0.5);
   return shuffled.slice(0, numFragments);
@@ -1447,11 +914,11 @@ function getLevelConfig(lvl) {
     fogDensity: Math.max(0.065 - (lvl-1)*0.002, 0.02),
     isBoss: boss,
     featureText: boss ? (lvl===20 ? '★ FINAL BOSS — THE ARCHITECT' : '⚠ BOSS ENCOUNTER')
-                 : lvl === 2 ? '+ OPEN HATS & CLAP  |  STALKER ENEMIES'
+                 : lvl === 2 ? '+ OPEN HATS & CLAP  |  STALKERS: SURVEILLANCE METRICS'
                  : lvl === 3 ? '+ HAT ROLLS'
-                 : lvl === 4 ? '+ ACID BASS  |  SPRINTER ENEMIES'
+                 : lvl === 4 ? '+ ACID BASS  |  SPRINTERS: DEADLINES'
                  : lvl === 6 ? '+ VIOLET SECTOR  |  ENEMIES GAIN TELEPORT'
-                 : lvl === 7 ? 'BLOCKER TYPE UNLOCKED'
+                 : lvl === 7 ? 'BLOCKERS UNLOCKED: GATEKEEPERS'
                  : lvl === 8 ? '+ FROZEN CORE  |  MAZE EXPANDING'
                  : lvl === 11 ? '+ TOXIC ZONE  |  FASTER ENEMIES'
                  : lvl === 13 ? '+ GHOST SECTOR  |  THICKER FOG'
@@ -1832,15 +1299,15 @@ gunCamera.position.set(0, 0, 0);
 const gunFlash = document.getElementById('gun-flash');
 
 // Gun materials (flat shading, no fog)
-const matGunMetal = new THREE.MeshPhongMaterial({color:0x556655, flatShading:true, shininess:10});
-const matGunDark = new THREE.MeshPhongMaterial({color:0x223322, flatShading:true, shininess:5});
-const matGunBody = new THREE.MeshPhongMaterial({color:0x1a3a1a, flatShading:true, shininess:5});
-const matGunAccent = new THREE.MeshPhongMaterial({color:0x3a7a3a, flatShading:true, shininess:8});
-const matGunGrip = new THREE.MeshPhongMaterial({color:0x0d1f0d, flatShading:true, shininess:3});
+const matGunMetal = new THREE.MeshPhongMaterial({color:0x5a5656, flatShading:true, shininess:10});
+const matGunDark = new THREE.MeshPhongMaterial({color:0x2a2626, flatShading:true, shininess:5});
+const matGunBody = new THREE.MeshPhongMaterial({color:0x262222, flatShading:true, shininess:5});
+const matGunAccent = new THREE.MeshPhongMaterial({color:0x8a1a1a, flatShading:true, shininess:8});
+const matGunGrip = new THREE.MeshPhongMaterial({color:0x141212, flatShading:true, shininess:3});
 const matSkin = new THREE.MeshPhongMaterial({color:0xc4956a, flatShading:true, shininess:5});
 const matGlove = new THREE.MeshPhongMaterial({color:0x1a1a1a, flatShading:true, shininess:3});
-const matSleeve = new THREE.MeshPhongMaterial({color:0x1a3a1a, flatShading:true, shininess:3});
-const matLED = new THREE.MeshBasicMaterial({color:0x39ff14});
+const matSleeve = new THREE.MeshPhongMaterial({color:0x1e1a1a, flatShading:true, shininess:3});
+const matLED = new THREE.MeshBasicMaterial({color:ACC});
 const matMuzzle = new THREE.MeshBasicMaterial({color:0xff8800, transparent:true, opacity:0});
 const matPipOn = new THREE.MeshBasicMaterial({color:0xff6600});
 const matPipOff = new THREE.MeshBasicMaterial({color:0x331100});
@@ -2020,7 +1487,7 @@ function updateGun(dt){
       gunReloading=false;
       player.laserShots=3;
       player.pulseCooldown=0;
-      matLED.color.setHex(0x39ff14);
+      matLED.color.setHex(ACC);
       showMsg('RELOADED',600);
     }
     for(let i=0;i<3;i++) pips[i].material=i<player.laserShots?matPipOn:matPipOff;
@@ -2036,7 +1503,7 @@ function updateGun(dt){
     if(gunFireTimer<=0){
       matMuzzle.opacity=0;
       gunPointLight.intensity=0;
-      matLED.color.setHex(player.laserShots>0?0x39ff14:0xff4400);
+      matLED.color.setHex(player.laserShots>0?ACC:0xff4400);
     }
   } else {
     gunRecoil*=0.88;
@@ -2105,21 +1572,21 @@ function ps1mat(mat) {
 
 // ── Materials ─────────────────────────────────────────────
 const mFloor   = ps1mat(new THREE.MeshLambertMaterial({ color:0x0a1e0a, emissive:0x010a01 }));
-const mCeil    = ps1mat(new THREE.MeshLambertMaterial({ color:0x061206 }));
+const mCeil    = ps1mat(new THREE.MeshLambertMaterial({ color:0x0e0b0b }));
 const mWall    = ps1mat(new THREE.MeshLambertMaterial({ color:0x0d2a0d, emissive:0x010801 }));
 const mWallB   = ps1mat(new THREE.MeshLambertMaterial({ color:0x081808, emissive:0x010601 }));
 const mWallC   = ps1mat(new THREE.MeshLambertMaterial({ color:0x0a220a, emissive:0x010701 }));
-const mExitOff = ps1mat(new THREE.MeshLambertMaterial({ color:0x1a3a00, emissive:0x0d1d00 }));
-const mExitOn  = ps1mat(new THREE.MeshLambertMaterial({ color:0x39ff14, emissive:0x1a7a0a }));
+const mExitOff = ps1mat(new THREE.MeshLambertMaterial({ color:0x2a2222, emissive:0x120d0d }));
+const mExitOn  = ps1mat(new THREE.MeshLambertMaterial({ color:ACC, emissive:(ACC>>1)&0x7f7f7f }));
 
 // ── Lights (brighter!) ────────────────────────────────────
-const ambientLight = new THREE.AmbientLight(0x0a1a0a, 1.6);
+const ambientLight = new THREE.AmbientLight(0x1c1414, 1.6);
 scene.add(ambientLight);
 const dirL = new THREE.DirectionalLight(0x88aa88, 0.3);
 dirL.position.set(2,5,3); scene.add(dirL);
 
 // Player light — electric signal glow
-const playerLight = new THREE.PointLight(0x39ff14, 1.0, 12);
+const playerLight = new THREE.PointLight(ACC, 1.0, 12);
 playerLight.position.set(0,1.5,0);
 scene.add(playerLight);
 
@@ -2207,8 +1674,8 @@ function makeMinionGeo(s){
 
 const eGeo = makePatrolGeo(0.6);
 const particleMats = [
-  new THREE.MeshBasicMaterial({ color:0x39ff14, transparent:true, opacity:0.35 }),
-  new THREE.MeshBasicMaterial({ color:0xc8a000, transparent:true, opacity:0.25 }),
+  new THREE.MeshBasicMaterial({ color:ACC, transparent:true, opacity:0.35 }),
+  new THREE.MeshBasicMaterial({ color:ACC2, transparent:true, opacity:0.25 }),
   new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:0.15 }),
 ];
 
@@ -2231,7 +1698,7 @@ function buildWorld() {
   world.add(floorM);
 
   // Copper trace grid
-  const gridMat = new THREE.LineBasicMaterial({ color:0xc8a000, transparent:true, opacity:0.18 });
+  const gridMat = new THREE.LineBasicMaterial({ color:ACC2, transparent:true, opacity:0.18 });
   for (let r=0; r<=MH; r++) {
     const geo = new THREE.BufferGeometry().setFromPoints([
       new THREE.Vector3(-CELL/2, 0.01, r*CELL-CELL/2),
@@ -2248,11 +1715,11 @@ function buildWorld() {
   }
 
   // Circuit board floor traces — copper lines following corridors
-  const traceMat = new THREE.LineBasicMaterial({ color:0xc8a000, transparent:true, opacity:0.4 });
+  const traceMat = new THREE.LineBasicMaterial({ color:ACC2, transparent:true, opacity:0.4 });
   const traceMatDim = new THREE.LineBasicMaterial({ color:0xe8c020, transparent:true, opacity:0.12 });
   const tracePoints = [], tracePointsDim = [];
   const juncGeo = new THREE.CylinderGeometry(0.12, 0.12, 0.04, 8);
-  const juncMat = new THREE.MeshBasicMaterial({ color:0xc8a000, transparent:true, opacity:0.5 });
+  const juncMat = new THREE.MeshBasicMaterial({ color:ACC2, transparent:true, opacity:0.5 });
   for(let r=1;r<MH-1;r++) for(let c=1;c<MW-1;c++){
     if(MAZE[r][c]===1) continue;
     const cx=c*CELL, cz=r*CELL;
@@ -2298,7 +1765,7 @@ function buildWorld() {
     smd.position.set(c*CELL+fdx*CELL*0.44,0.04,r*CELL+fdz*CELL*0.44);
     if(fdx!==0) smd.rotation.y=Math.PI/2;
     world.add(smd);
-    const bandCol=Math.random()>0.5?0xc8a000:0x39ff14;
+    const bandCol=Math.random()>0.5?ACC2:ACC;
     const bMat=new THREE.MeshBasicMaterial({color:bandCol,transparent:true,opacity:0.5});
     const band=new THREE.Mesh(smdBandGeo,bMat);
     band.position.copy(smd.position); band.position.y+=0.01;
@@ -2396,7 +1863,7 @@ function buildWorld() {
   const rooms_sky = MAZE._rooms || [];
   rooms_sky.forEach((rm) => {
     const rimGeo = new THREE.TorusGeometry(Math.min(rm.w, rm.h) * CELL * 0.45, 0.05, 8, 24);
-    const rimMat = new THREE.MeshBasicMaterial({ color: 0xc8a000, transparent: true, opacity: 0.35 });
+    const rimMat = new THREE.MeshBasicMaterial({ color: ACC2, transparent: true, opacity: 0.35 });
     const rim = new THREE.Mesh(rimGeo, rimMat);
     rim.rotation.x = -Math.PI / 2;
     rim.position.set(rm.centerC * CELL, WALL_H + 0.02, rm.centerR * CELL);
@@ -2404,14 +1871,14 @@ function buildWorld() {
   });
 
   // Walls & exit
-  const wallTraceMat = new THREE.LineBasicMaterial({ color:0xc8a000, transparent:true, opacity:0.22 });
+  const wallTraceMat = new THREE.LineBasicMaterial({ color:ACC2, transparent:true, opacity:0.22 });
   const wallTraceMatBright = new THREE.LineBasicMaterial({ color:0xe8c020, transparent:true, opacity:0.35 });
-  const wallEtchMat = new THREE.MeshBasicMaterial({ color:0x39ff14, transparent:true, opacity:0.06, side:THREE.DoubleSide });
+  const wallEtchMat = new THREE.MeshBasicMaterial({ color:ACC, transparent:true, opacity:0.06, side:THREE.DoubleSide });
   const chipPinGeo = new THREE.BoxGeometry(0.1, 0.25, 0.05);
   const chipPinMat = new THREE.MeshLambertMaterial({ color:0xaaaaaa, emissive:0x333333 });
   const capGeo = new THREE.CylinderGeometry(0.08, 0.08, 0.22, 6);
   const capMat = ps1mat(new THREE.MeshLambertMaterial({ color:0x1a2a4a, emissive:0x050a15 }));
-  const capTopMat = new THREE.MeshBasicMaterial({ color:0xc8a000, transparent:true, opacity:0.5 });
+  const capTopMat = new THREE.MeshBasicMaterial({ color:ACC2, transparent:true, opacity:0.5 });
   const statusLedGeo = new THREE.SphereGeometry(0.04, 6, 6);
 
   for (let r=0;r<MH;r++) for (let c=0;c<MW;c++) {
@@ -2427,7 +1894,7 @@ function buildWorld() {
       if (Math.random()<0.12) {
         const stripGeo = new THREE.BoxGeometry(CELL+0.02, 0.05, CELL+0.02);
         const stripMat = new THREE.MeshBasicMaterial({
-          color: Math.random()>0.5 ? 0xc8a000 : 0x39ff14,
+          color: Math.random()>0.5 ? ACC2 : ACC,
           transparent:true, opacity:0.3
         });
         const strip = new THREE.Mesh(stripGeo, stripMat);
@@ -2471,7 +1938,7 @@ function buildWorld() {
           // Solder point at trace end
           if(Math.random()>0.6){
             const dotGeo = new THREE.CircleGeometry(0.05,6);
-            const dotM = new THREE.MeshBasicMaterial({color:0xc8a000,transparent:true,opacity:0.4,side:THREE.DoubleSide});
+            const dotM = new THREE.MeshBasicMaterial({color:ACC2,transparent:true,opacity:0.4,side:THREE.DoubleSide});
             const dot = new THREE.Mesh(dotGeo,dotM);
             dot.position.set(traceX,h2,traceZ);
             dot.lookAt(traceX-f.nx,h2,traceZ-f.nz);
@@ -2533,7 +2000,7 @@ function buildWorld() {
         // Blinking status LED pair (tiny colored dots — ~10% of faces)
         if(Math.random()<0.1){
           const ledY = WALL_H*0.6+Math.random()*WALL_H*0.25;
-          const ledColors = [0x39ff14, 0xff3300, 0xc8a000];
+          const ledColors = [ACC, 0xff3300, ACC2];
           for(let li=0;li<2;li++){
             const col = ledColors[Math.floor(Math.random()*ledColors.length)];
             const ledMat = new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.8});
@@ -2550,7 +2017,7 @@ function buildWorld() {
         new THREE.BoxGeometry(CELL*0.7, WALL_H*0.75, 0.25), mExitOff.clone()
       );
       exitMesh.position.set(c*CELL, WALL_H/2, r*CELL);
-      exitLight = new THREE.PointLight(0xc8a000, 0, 6);
+      exitLight = new THREE.PointLight(ACC2, 0, 6);
       exitLight.position.copy(exitMesh.position);
       world.add(exitMesh); world.add(exitLight);
     }
@@ -2558,7 +2025,7 @@ function buildWorld() {
 
   // Room decorations — IC chip pads, solder points, trace junctions
   const padGeo = new THREE.CylinderGeometry(0.25, 0.25, 0.08, 12);
-  const padMat = ps1mat(new THREE.MeshLambertMaterial({ color:0xc8a000, emissive:0x604800 }));
+  const padMat = ps1mat(new THREE.MeshLambertMaterial({ color:ACC2, emissive:0x604800 }));
   const rooms = MAZE._rooms || [];
   const deadEnds = MAZE._deadEnds || [];
 
@@ -2574,7 +2041,7 @@ function buildWorld() {
         pad.position.set(pc*CELL, 0.04, pr*CELL);
         world.add(pad);
         const ringG = new THREE.RingGeometry(0.28, 0.36, 12);
-        const ringM = new THREE.MeshBasicMaterial({ color:0xc8a000, transparent:true, opacity:0.35, side:THREE.DoubleSide });
+        const ringM = new THREE.MeshBasicMaterial({ color:ACC2, transparent:true, opacity:0.35, side:THREE.DoubleSide });
         const ring = new THREE.Mesh(ringG, ringM);
         ring.rotation.x = -Math.PI/2; ring.position.set(pc*CELL, 0.05, pr*CELL);
         world.add(ring);
@@ -2582,7 +2049,7 @@ function buildWorld() {
     });
     // IC chip outline on room floor
     const chipW = rm.w * CELL * 0.7, chipH = rm.h * CELL * 0.7;
-    const chipMat = new THREE.LineBasicMaterial({ color:0xc8a000, transparent:true, opacity:0.25 });
+    const chipMat = new THREE.LineBasicMaterial({ color:ACC2, transparent:true, opacity:0.25 });
     const chipPts = [
       new THREE.Vector3(-chipW/2, 0.025, -chipH/2),
       new THREE.Vector3(chipW/2, 0.025, -chipH/2),
@@ -2594,7 +2061,7 @@ function buildWorld() {
     chipLine.position.set(rm.centerC*CELL, 0, rm.centerR*CELL);
     world.add(chipLine);
     // Pin marks along chip edges
-    const pinMat = new THREE.MeshBasicMaterial({ color:0xc8a000, transparent:true, opacity:0.3 });
+    const pinMat = new THREE.MeshBasicMaterial({ color:ACC2, transparent:true, opacity:0.3 });
     const pinGeo = new THREE.PlaneGeometry(0.12, 0.3);
     for(let p=0; p<rm.w; p++){
       const px=(rm.c+p)*CELL, pz1=rm.r*CELL-CELL*0.3, pz2=(rm.r+rm.h-1)*CELL+CELL*0.3;
@@ -2609,7 +2076,7 @@ function buildWorld() {
     world.add(dot);
     // Dim room light — green PCB glow
     if (rm.w >= 5) {
-      const rl = new THREE.PointLight(0x39ff14, 0.12, 8);
+      const rl = new THREE.PointLight(ACC, 0.12, 8);
       rl.position.set(rm.centerC*CELL, WALL_H*0.8, rm.centerR*CELL);
       world.add(rl);
     }
@@ -2619,7 +2086,7 @@ function buildWorld() {
   const viaGeo = new THREE.CylinderGeometry(0.18, 0.18, 0.12, 10);
   const viaMat = ps1mat(new THREE.MeshLambertMaterial({ color:0x1a1a1a, emissive:0x050505 }));
   const viaRingGeo = new THREE.RingGeometry(0.2, 0.35, 10);
-  const viaRingMat = new THREE.MeshBasicMaterial({ color:0xc8a000, transparent:true, opacity:0.4, side:THREE.DoubleSide });
+  const viaRingMat = new THREE.MeshBasicMaterial({ color:ACC2, transparent:true, opacity:0.4, side:THREE.DoubleSide });
   deadEnds.forEach(([dr, dc]) => {
     const via = new THREE.Mesh(viaGeo, viaMat);
     via.position.set(dc*CELL, 0.01, dr*CELL);
@@ -2627,14 +2094,14 @@ function buildWorld() {
     const vring = new THREE.Mesh(viaRingGeo, viaRingMat);
     vring.rotation.x=-Math.PI/2; vring.position.set(dc*CELL, 0.07, dr*CELL);
     world.add(vring);
-    const vl = new THREE.PointLight(0xc8a000, 0.08, 3);
+    const vl = new THREE.PointLight(ACC2, 0.08, 3);
     vl.position.set(dc*CELL, 0.3, dr*CELL);
     world.add(vl);
   });
 
   // SMD LED indicators — surface-mount components on walls
   const wallLightGeo = new THREE.BoxGeometry(0.2, 0.1, 0.06);
-  const wallLightMat = new THREE.MeshBasicMaterial({ color:0x39ff14, transparent:true, opacity:0.7 });
+  const wallLightMat = new THREE.MeshBasicMaterial({ color:ACC, transparent:true, opacity:0.7 });
   let wallLightCount = 0;
   const maxWallLights = 8 + currentLevel * 2;
   for (let r = 2; r < MH-2; r += 3) for (let c = 2; c < MW-2; c += 3) {
@@ -2649,7 +2116,7 @@ function buildWorld() {
     const wlMesh = new THREE.Mesh(wallLightGeo, wallLightMat);
     wlMesh.position.set(c*CELL + fdx*CELL*0.48, WALL_H*0.7, r*CELL + fdz*CELL*0.48);
     world.add(wlMesh);
-    const wl = new THREE.PointLight(0x39ff14, 0.25, 5);
+    const wl = new THREE.PointLight(ACC, 0.25, 5);
     wl.position.copy(wlMesh.position);
     world.add(wl);
     wallLightCount++;
@@ -2673,7 +2140,7 @@ function buildWorld() {
   const sigGeo = new THREE.SphereGeometry(0.08, 6, 6);
   const numSignals = 12 + currentLevel * 3;
   for(let s=0; s<numSignals; s++){
-    const sMat = new THREE.MeshBasicMaterial({ color:0x39ff14, transparent:true, opacity:0.9 });
+    const sMat = new THREE.MeshBasicMaterial({ color:ACC, transparent:true, opacity:0.9 });
     const sMesh = new THREE.Mesh(sigGeo, sMat);
     let sr=1, sc=1;
     for(let a=0;a<30;a++){
@@ -2683,7 +2150,7 @@ function buildWorld() {
     }
     sMesh.position.set(sc*CELL, 0.12, sr*CELL);
     world.add(sMesh);
-    const sLt = new THREE.PointLight(0x39ff14, 0.15, 2);
+    const sLt = new THREE.PointLight(ACC, 0.15, 2);
     sLt.position.copy(sMesh.position);
     world.add(sLt);
     const dirs=[[0,1],[0,-1],[1,0],[-1,0]];
@@ -2700,10 +2167,10 @@ function buildWorld() {
     const mesh = new THREE.Mesh(octGeo, mat);
     mesh.position.set(c*CELL, WALL_H/2, r*CELL);
     const ringGeo = new THREE.RingGeometry(0.5, 0.55, 6);
-    const ringMat = new THREE.MeshBasicMaterial({ color:0x39ff14, transparent:true, opacity:0.35, side:THREE.DoubleSide });
+    const ringMat = new THREE.MeshBasicMaterial({ color:ACC, transparent:true, opacity:0.35, side:THREE.DoubleSide });
     const ring = new THREE.Mesh(ringGeo, ringMat);
     ring.rotation.x = -Math.PI/2; ring.position.copy(mesh.position); ring.position.y=0.05;
-    const light = new THREE.PointLight(0x39ff14, 0.8, 5);
+    const light = new THREE.PointLight(ACC, 0.8, 5);
     light.position.copy(mesh.position);
     world.add(mesh); world.add(light); world.add(ring);
     thoughtObjs.push({ mesh, light, ring, collected:false });
@@ -2935,22 +2402,22 @@ function buildWorld() {
     monitor.rotation.y = faceAngle;
     // Screen face — bright green, double-sided, faces the opening
     const scrGeo = new THREE.PlaneGeometry(0.65, 0.45);
-    const scrMat = new THREE.MeshBasicMaterial({ color:0x39ff14, transparent:true, opacity:0.85, side:THREE.DoubleSide });
+    const scrMat = new THREE.MeshBasicMaterial({ color:ACC, transparent:true, opacity:0.85, side:THREE.DoubleSide });
     const screen = new THREE.Mesh(scrGeo, scrMat);
     screen.position.set(mx + openDir.dc*0.24, WALL_H*0.37, mz + openDir.dr*0.24);
     screen.rotation.y = faceAngle;
     // Light — bright, long range
-    const tLight = new THREE.PointLight(0x39ff14, 1.2, 12);
+    const tLight = new THREE.PointLight(ACC, 1.2, 12);
     tLight.position.set(tc*CELL, WALL_H*0.6, tr*CELL);
     // Floor beacon ring — larger
     const beaconGeo = new THREE.RingGeometry(1.0, 1.15, 16);
-    const beaconMat = new THREE.MeshBasicMaterial({ color:0x39ff14, transparent:true, opacity:0.4, side:THREE.DoubleSide });
+    const beaconMat = new THREE.MeshBasicMaterial({ color:ACC, transparent:true, opacity:0.4, side:THREE.DoubleSide });
     const beacon = new THREE.Mesh(beaconGeo, beaconMat);
     beacon.rotation.x = -Math.PI/2;
     beacon.position.set(tc*CELL, 0.03, tr*CELL);
     // Vertical light pillar — thicker, brighter
     const pillarGeo = new THREE.CylinderGeometry(0.06, 0.06, WALL_H*1.2, 6);
-    const pillarMat = new THREE.MeshBasicMaterial({ color:0x39ff14, transparent:true, opacity:0.25 });
+    const pillarMat = new THREE.MeshBasicMaterial({ color:ACC, transparent:true, opacity:0.25 });
     const pillar = new THREE.Mesh(pillarGeo, pillarMat);
     pillar.position.set(tc*CELL, WALL_H*0.6, tr*CELL);
     world.add(monitor); world.add(screen); world.add(tLight); world.add(beacon); world.add(pillar);
@@ -3009,6 +2476,8 @@ const player = {
 const keys = {};
 function clearKeys(){ Object.keys(keys).forEach(k=>keys[k]=false); }
 window.addEventListener('keydown', e => {
+  // Typing a thought (or anything else) shouldn't move the player or trigger shortcuts.
+  if(e.target.closest && e.target.closest('input, textarea, select')) return;
   keys[e.code]=true;
   if(e.code.startsWith('Arrow'))e.preventDefault();
   if(e.code==='Escape' && !terminalOpen){
@@ -3016,7 +2485,8 @@ window.addEventListener('keydown', e => {
     else if(gState==='paused') resumeGame();
   }
   // Debug: press L to enter a level number
-  if(gState==='playing' && e.code==='KeyL'){
+  if(DEBUG && gState==='playing' && e.code==='KeyL'){
+    runUnranked = true;
     e.preventDefault();
     const input = prompt('Jump to level (1-20):');
     if(input!==null){
@@ -3031,7 +2501,8 @@ window.addEventListener('keydown', e => {
     }
   }
   // Debug: G = toggle god mode
-  if(gState==='playing' && e.code==='KeyG'){
+  if(DEBUG && gState==='playing' && e.code==='KeyG'){
+    runUnranked = true;
     godMode=!godMode;
     showMsg(godMode?'GOD MODE ON':'GOD MODE OFF',1500);
   }
@@ -3248,7 +2719,7 @@ const clock = new THREE.Clock();
 // ── Screen shake ──────────────────────────────────────────
 let shakeIntensity=0, shakeDuration=0;
 const shakeWrap = document.getElementById('shake-wrap');
-function triggerShake(i,d){ shakeIntensity=i; shakeDuration=d; }
+function triggerShake(i,d){ if(reduceMotion) return; shakeIntensity=i; shakeDuration=d; }
 function updateShake(dt){
   if(shakeDuration>0){
     shakeDuration-=dt;
@@ -3262,7 +2733,7 @@ function updateShake(dt){
 // ── VHS ───────────────────────────────────────────────────
 const vhsTrack = document.getElementById('vhs-track');
 function updateVHS(){
-  if(Math.random()<0.005){
+  if(!reduceMotion && Math.random()<0.005){
     const y=Math.random()*window.innerHeight;
     vhsTrack.style.top=y+'px'; vhsTrack.style.opacity='1';
     vhsTrack.style.height=(2+Math.random()*4)+'px';
@@ -3281,12 +2752,12 @@ function updateGlitch(dt){
   });
   const target=minDist<6?Math.max(0,1-minDist/6)*0.5:0;
   glitchAmount+=(target-glitchAmount)*dt*4;
-  glitchOverlay.style.opacity=glitchAmount;
+  glitchOverlay.style.opacity=reduceMotion ? glitchAmount*0.3 : glitchAmount;
   const chrom=document.getElementById('chromatic');
-  if(glitchAmount>0.1&&Math.random()<0.08){
+  if(!reduceMotion&&glitchAmount>0.1&&Math.random()<0.08){
     const ox=(Math.random()-0.5)*glitchAmount*6;
     chrom.style.transform=`translateX(${ox}px)`;
-    chrom.style.background=`linear-gradient(90deg,rgba(200,160,0,${glitchAmount*0.15})0%,transparent 30%,transparent 70%,rgba(57,255,20,${glitchAmount*0.15})100%)`;
+    chrom.style.background=`linear-gradient(90deg,rgba(200,160,0,${glitchAmount*0.15})0%,transparent 30%,transparent 70%,rgba(${UI_RGB},${glitchAmount*0.15})100%)`;
     setTimeout(()=>{chrom.style.transform='';chrom.style.background='';},50);
   }
 }
@@ -3311,6 +2782,7 @@ const mmCanvas   = document.getElementById('minimap');
 const mmCtx      = mmCanvas.getContext('2d');
 
 document.getElementById('btn-start').onclick   = startGame;
+document.getElementById('btn-daily').onclick   = startDailyRun;
 document.getElementById('btn-restart').onclick = restartGame;
 document.getElementById('btn-next').onclick    = nextLevel;
 document.getElementById('btn-resume').onclick  = resumeGame;
@@ -3325,9 +2797,39 @@ document.getElementById('btn-sound').onclick   = function(){
 function showScreen(id){
   [scrTitle,scrGO,scrWin,scrPause,scrMods].forEach(s=>s.classList.add('off'));
   if(id)id.classList.remove('off');
+  document.body.classList.toggle('dp-in-menu', !!id);
   // Render high scores on title screen whenever it appears
-  if(id===scrTitle) renderScoreTable(document.getElementById('title-scores'));
+  if(id===scrTitle) renderTitleBoard();
 }
+
+// Title screen: all-time / today tabs.
+let titleBoard = 'all';
+function renderTitleBoard(){
+  document.querySelectorAll('.hs-tab').forEach(t => t.classList.toggle('active', t.dataset.board === titleBoard));
+  renderScoreTable(document.getElementById('title-scores'), undefined, titleBoard);
+}
+document.querySelectorAll('.hs-tab').forEach(t => t.addEventListener('click', () => { titleBoard = t.dataset.board; renderTitleBoard(); }));
+const dailyDate = document.getElementById('daily-date');
+if (dailyDate) dailyDate.textContent = todayKey();
+
+// Pause menu: motion setting and a way back to the site.
+const btnMotion = document.getElementById('btn-motion');
+function renderMotionButton(){ if(btnMotion) btnMotion.innerHTML = '≈ &nbsp;MOTION: ' + (reduceMotion ? 'REDUCED' : 'FULL'); }
+renderMotionButton();
+if (btnMotion) btnMotion.onclick = () => {
+  reduceMotion = !reduceMotion;
+  localStorage.setItem('dp-motion', reduceMotion ? 'reduced' : 'full');
+  document.documentElement.classList.toggle('dp-reduce-motion', reduceMotion);
+  renderMotionButton();
+};
+
+// "Leave a thought" buttons open the site's thought panel.
+document.querySelectorAll('[data-leave-thought]').forEach(b => b.addEventListener('click', () => {
+  const toggle = document.getElementById('thoughts-toggle');
+  const panel = document.getElementById('thoughts-panel');
+  if (toggle && panel && !panel.classList.contains('open')) toggle.click();
+  setTimeout(() => document.getElementById('thoughts-input')?.focus(), 50);
+}));
 
 let msgTimer=null;
 function showMsg(txt,dur=2500){
@@ -3451,7 +2953,7 @@ function drawMinimap(){
   if(showMazeLayout){
     for(let r=0;r<MH;r++) for(let c=0;c<MW;c++){
       const v=MAZE[r][c];
-      mmCtx.fillStyle=v===1?'#0d2a0d':v===2?'#39ff14':'#061206';
+      mmCtx.fillStyle=v===1?'rgba('+UI_RGB+',0.16)':v===2?UI_CSS:'rgba(0,0,0,0.55)';
       mmCtx.fillRect(offX+c*CZ,offY+r*CZ,CZ,CZ);
       if(v!==1){mmCtx.strokeStyle='rgba(200,160,0,0.18)';mmCtx.strokeRect(offX+c*CZ,offY+r*CZ,CZ,CZ);}
     }
@@ -3461,9 +2963,9 @@ function drawMinimap(){
     if(MAZE[r][c]===2){
       const pulse=0.5+Math.sin(Date.now()*0.005)*0.3;
       const unlocked=score>=numFragments;
-      mmCtx.fillStyle=unlocked?'rgba(57,255,20,'+pulse+')':'rgba(200,160,0,'+pulse+')';
+      mmCtx.fillStyle=unlocked?'rgba('+UI_RGB+','+pulse+')':'rgba('+hexToRgb(ACC2)+','+pulse+')';
       mmCtx.beginPath(); mmCtx.arc(offX+c*CZ+CZ/2, offY+r*CZ+CZ/2, Math.max(CZ*0.7,3), 0, Math.PI*2); mmCtx.fill();
-      mmCtx.strokeStyle=unlocked?'#39ff14':'#c8a000'; mmCtx.lineWidth=1;
+      mmCtx.strokeStyle=unlocked?UI_CSS:'#c8a000'; mmCtx.lineWidth=1;
       mmCtx.beginPath(); mmCtx.arc(offX+c*CZ+CZ/2, offY+r*CZ+CZ/2, Math.max(CZ*0.9,4), 0, Math.PI*2); mmCtx.stroke();
     }
   }
@@ -3496,7 +2998,7 @@ function drawMinimap(){
       const alpha=0.8*(1-phase);
       mmCtx.beginPath();
       mmCtx.arc(offX+tc*CZ+CZ/2, offY+tr*CZ+CZ/2, radius, 0, Math.PI*2);
-      mmCtx.strokeStyle='rgba(57,255,20,'+alpha+')';
+      mmCtx.strokeStyle='rgba('+UI_RGB+','+alpha+')';
       mmCtx.lineWidth=2;
       mmCtx.stroke();
     }
@@ -3549,12 +3051,12 @@ function drawMinimap(){
   thoughtObjs.forEach((t,i)=>{
     if(t.collected)return;
     const[tr,tc]=THOUGHT_CELLS[i];
-    mmCtx.fillStyle='rgba(57,255,20,0.7)';
+    mmCtx.fillStyle='rgba('+UI_RGB+',0.7)';
     mmCtx.fillRect(offX+tc*CZ+1,offY+tr*CZ+1,Math.max(CZ-2,2),Math.max(CZ-2,2));
   });
   // Player dot + direction arrow
   const pc=Math.round(player.x/CELL), pr=Math.round(player.z/CELL);
-  mmCtx.fillStyle=player.isDashing?'#ff6600':'#39ff14';
+  mmCtx.fillStyle=player.isDashing?'#ff6600':UI_CSS;
   mmCtx.fillRect(offX+pc*CZ+1,offY+pr*CZ+1,Math.max(CZ-2,2),Math.max(CZ-2,2));
   const cx=offX+pc*CZ+CZ/2, cy=offY+pr*CZ+CZ/2;
   const a=player.angle;
@@ -3593,13 +3095,13 @@ function updateHUD(){
   scoreDisp.textContent = score;
   maxDisp.textContent = numFragments;
   document.getElementById('pts-disp').textContent = getRunScore();
-  if(score>=numFragments)      { statusDisp.textContent='LIBERATED'; statusDisp.style.color='#39ff14'; }
+  if(score>=numFragments)      { statusDisp.textContent='LIBERATED'; statusDisp.style.color=UI_CSS; }
   else if(score>=numFragments/2){ statusDisp.textContent='RESISTING'; statusDisp.style.color='#ff6600'; }
-  else                          { statusDisp.textContent='PROCESSING'; statusDisp.style.color='#39ff14'; }
+  else                          { statusDisp.textContent='PROCESSING'; statusDisp.style.color=UI_CSS; }
   const maxHp=100+playerUpgrades.maxHp;
   const pct=Math.max(0, Math.min(100, player.hp/maxHp*100));
   hpFill.style.width=pct+'%';
-  hpFill.style.background=pct>50?'#39ff14':pct>25?'#ff6600':'#ff1a2a';
+  hpFill.style.background=pct>50?UI_CSS:pct>25?'#ff6600':'#ff1a2a';
   // Grow bar track width based on max HP (110px base, +27.5px per boss)
   const hpTrack=document.getElementById('hp-track');
   if(hpTrack) hpTrack.style.width=(110 * maxHp / 100)+'px';
@@ -3671,10 +3173,15 @@ function initLevel(){
   numFragments = cfg.numFragments;
   numEnemies = cfg.numEnemies;
   isBossLevel = cfg.isBoss;
+  const theme=getTheme(currentLevel);
+  applyThemeColours(theme);
+  // Daily runs build the same mazes for everyone: seed the generator for this level.
+  const restoreRandom = dailyMode ? seedRandom(dailySeed * 31 + currentLevel) : null;
   generateMaze(cfg.mazeSize, cfg.mazeSize);
   currentPhrases = getPhrasesForLevel(currentLevel);
   scene.fog.density = cfg.fogDensity;
   buildWorld();
+  if (restoreRandom) restoreRandom();
 
   // Reset new-feature state
   blackoutPhase='idle'; blackoutCooldown=25+Math.random()*15; blackoutTimer=0;
@@ -3682,10 +3189,11 @@ function initLevel(){
   bossPhase='idle'; bossPhaseTimer=0; bossAttackCooldown=3; bossMinions=[];
 
   // Apply level color theme
-  const themeIdx=Math.min(currentLevel, LEVEL_THEMES.length-1);
-  const theme=LEVEL_THEMES[themeIdx];
-  document.documentElement.style.setProperty('--cyan', theme.ui);
   scene.fog.color.setHex(theme.fog);
+  ambientLight.color.setHex(theme.amb ?? 0x0a1a0a);
+  playerLight.color.setHex(LIGHT);
+  matLED.color.setHex(ACC);
+  mExitOn.color.setHex(ACC); mExitOn.emissive.setHex((ACC>>1)&0x7f7f7f);
   scene.background.setHex(theme.bg);
   // Update world materials to match theme
   mFloor.color.setHex(theme.floor); mFloor.emissive.setHex(theme.emFloor);
@@ -3761,21 +3269,40 @@ function setTouchControls(visible){
 
 function actualStartGame(){
   currentLevel=1;
+  runUnranked=false;
+  boardMode = dailyMode ? 'daily' : 'all';
   playerUpgrades={maxHp:0,speedBonus:0,dashCdBonus:0,pulseCdBonus:0};
   splits=[]; runStartTime=performance.now(); levelStartTime=performance.now(); pauseOffset=0;
   initAudio(); initLevel(); startDrone(); showScreen(null); resetPlayer(); gState='playing';
   setTouchControls(true);
   const modLabel=runModifier?(' ['+runModifier.name.toUpperCase()+']'):'';
-  flashLevel('LEVEL 1'+modLabel);
+  flashLevel((dailyMode ? 'DAILY RUN · ' : '') + 'LEVEL 1'+modLabel);
+  fadeControlsHint();
+}
+
+function fadeControlsHint(){
+  const strip = document.getElementById('controls-strip');
+  if (!strip) return;
+  strip.classList.remove('dp-faded');
+  clearTimeout(fadeControlsHint.t);
+  fadeControlsHint.t = setTimeout(() => strip.classList.add('dp-faded'), 15000);
 }
 
 function startGame(){
   runModifier=null;
+  dailyMode=false;
   showModScreen();
+}
+
+function startDailyRun(){
+  runModifier=null;
+  dailyMode=true;
+  actualStartGame();
 }
 
 function restartGame(){
   stopDrone(); currentLevel=1;
+  runUnranked=false;
   playerUpgrades={maxHp:0,speedBonus:0,dashCdBonus:0,pulseCdBonus:0};
   splits=[]; runStartTime=performance.now(); levelStartTime=performance.now(); pauseOffset=0;
   // Keep runModifier — don't reset it
@@ -4076,7 +3603,7 @@ function updatePlayer(dt){
 
   playerLight.position.set(player.x,1.5,player.z);
   playerLight.intensity=player.isDashing?1.5:1.0;
-  playerLight.color.setHex(player.isDashing?0xff6600:0x39ff14);
+  playerLight.color.setHex(player.isDashing?0xff6600:LIGHT);
 }
 
 // ── Camera (over-the-shoulder FPS hybrid) ─────────────────────
@@ -4509,7 +4036,7 @@ function updateCollectibles(dt){
       if(score>=numFragments){
         showMsg('ALL FRAGMENTS RECOVERED — EXIT UNLOCKED',3500);
         if(exitMesh){exitMesh.material=mExitOn.clone();exitMesh.material.flatShading=true;}
-        if(exitLight){exitLight.intensity=1.2;exitLight.color.setHex(0x39ff14);}
+        if(exitLight){exitLight.intensity=1.2;exitLight.color.setHex(ACC);}
       }
     }
   });
@@ -4676,7 +4203,7 @@ function updatePickups(dt){
     // Golden shield flash on player
     playerLight.color.setHex(Math.floor(Date.now()/80)%2===0?0xffd700:0xff8800);
     playerLight.intensity=1.8;
-    if(invincibleTimer<=0){ playerLight.color.setHex(0x39ff14); playerLight.intensity=1.0; }
+    if(invincibleTimer<=0){ playerLight.color.setHex(LIGHT); playerLight.intensity=1.0; }
   }
 
   pickupObjs.forEach(p=>{
@@ -4918,7 +4445,7 @@ function updateBoss(dt){
         // Unlock exit immediately
         score=numFragments;
         if(exitMesh){exitMesh.material=mExitOn.clone();exitMesh.material.flatShading=true;}
-        if(exitLight){exitLight.intensity=1.2;exitLight.color.setHex(0x39ff14);}
+        if(exitLight){exitLight.intensity=1.2;exitLight.color.setHex(ACC);}
         const objEl=document.getElementById('hud-objective');
         if(objEl) objEl.textContent='OBJECTIVE: FIND THE EXIT';
         updateHUD();
@@ -5075,20 +4602,27 @@ function checkExit(){
     const winHsScores = document.getElementById('win-hs-scores');
     const btnNext = document.getElementById('btn-next');
 
+    const essay = essayForLevel(currentLevel);
+    const winSource = document.getElementById('win-source');
+    if (winSource) {
+      winSource.innerHTML = 'fragments recovered from <a href="/content/writings/' + essay.slug + '.html" target="_blank" rel="noopener">'
+        + escapeHtml(essay.title) + ' →</a>';
+    }
+
     if(isFinalLevel){
       // ★ VICTORY — game complete
       document.getElementById('win-label').textContent='SYSTEM LIBERATED';
       winTitle.textContent='FREE.';
       winTitle.style.color='#ffd700';
       winTitle.style.textShadow='0 0 24px #ffd700, 0 0 60px rgba(255,215,0,.4)';
-      document.getElementById('win-flavor').textContent='You broke free. The maze remembers.';
+      document.getElementById('win-flavor').textContent='There is no final level. Only the last moment, and then the next one.';
       document.getElementById('win-feature').textContent='★ FINAL TIME: '+fmtTime(getRunElapsed())+' — TERMINALS: '+visitedTerminals.size+'/'+LORE_ENTRIES.length;
       document.getElementById('win-feature').style.color='#ffd700';
       document.getElementById('win-depth').textContent='SCORE: '+runPts;
       btnNext.textContent='★  RETURN TO TITLE';
       btnNext.className='s-btn';
       btnNext.style.color='#ffd700'; btnNext.style.borderColor='#ffd700'; btnNext.style.textShadow='0 0 8px #ffd700';
-      btnNext.onclick=()=>{ quitToTitle(); renderScoreTable(document.getElementById('title-scores')); };
+      btnNext.onclick=()=>{ quitToTitle(); };
     } else {
       // Normal level complete
       document.getElementById('win-label').textContent='LEVEL '+currentLevel+' COMPLETE';
@@ -5146,7 +4680,7 @@ function iframeFlash(){
   const theme=getTheme(currentLevel);
   if(player.iframes>0){
     canvas.style.opacity=Math.floor(Date.now()/70)%2===0?'0.6':'1';
-    scene.fog.color.setHex(Math.floor(Date.now()/70)%2===0?0x1a2a00:theme.fog);
+    scene.fog.color.setHex(Math.floor(Date.now()/70)%2===0?((ACC>>2)&0x3f3f3f):theme.fog);
   } else {
     canvas.style.opacity='1';
     scene.fog.color.setHex(theme.fog);
@@ -5203,7 +4737,5 @@ camera.lookAt(1*CELL,1.1,1*CELL+2);
 renderer.render(scene,camera);
 animate();
 // Render high scores on initial title screen
-renderScoreTable(document.getElementById('title-scores'));
-</script>
-</body>
-</html>
+document.body.classList.add('dp-in-menu');
+renderTitleBoard();

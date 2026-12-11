@@ -1,0 +1,254 @@
+---
+import BaseHead from '../../../components/BaseHead.astro';
+import ColorPalette from '../../../components/ColorPalette.astro';
+import { AUTHOR } from '../../../lib/site';
+
+const description = 'A retro, PS1-style maze crawler. You are a thought: collect the fragments before the metrics find you.';
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'VideoGame',
+  name: 'DEAD_PIXEL.EXE',
+  description,
+  author: { '@type': 'Person', name: AUTHOR },
+  genre: ['Maze', 'Arcade'],
+  gamePlatform: 'Web browser',
+  url: new URL('/content/games/dead-pixel.html', Astro.site).href,
+};
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <BaseHead
+    title="DEAD_PIXEL.EXE — maurosthoughts"
+    description={description}
+    path="/content/games/dead-pixel.html"
+    image="/images/games/dead-pixel-og.jpg"
+    jsonLd={jsonLd}
+    siteStyles={false}
+  />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <link rel="stylesheet" href="/css/dead-pixel.css" />
+</head>
+<body>
+<!-- Site chrome, shown on menus only -->
+<a id="site-home" href="/" aria-label="Back to maurosthoughts">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+</a>
+<button id="thoughts-toggle" aria-label="Leave a thought">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+</button>
+<div id="thoughts-panel">
+  <label>leave a thought</label>
+  <textarea id="thoughts-input" maxlength="200" placeholder="what are you thinking?"></textarea>
+  <div class="thoughts-controls">
+    <ColorPalette />
+    <button id="thoughts-submit">drop</button>
+  </div>
+</div>
+
+<div id="mobile-block">
+  <div class="rotate-icon">📱</div>
+  <div class="title">ROTATE YOUR DEVICE</div>
+  <div class="sub">The maze needs a wider view.<br>Turn your phone sideways to play.</div>
+  <a class="s-link" href="/">← back to mauros<span class="acc">thoughts</span></a>
+</div>
+
+<!-- Touch Controls -->
+<div id="touch-controls">
+  <div id="touch-turn-zone"></div>
+  <div id="touch-joystick-zone">
+    <div id="touch-joystick-base">
+      <div id="touch-joystick-knob"></div>
+    </div>
+  </div>
+  <div id="touch-buttons">
+    <div class="touch-btn-row">
+      <div class="touch-btn" id="tbtn-dash">DASH</div>
+      <div class="touch-btn" id="tbtn-hop">HOP</div>
+    </div>
+    <div class="touch-btn-row">
+      <div class="touch-btn touch-btn-fire" id="tbtn-fire">FIRE</div>
+      <div class="touch-btn" id="tbtn-reload">RLD</div>
+      <div class="touch-btn" id="tbtn-interact">ACT</div>
+    </div>
+    <div class="touch-btn-row">
+      <div class="touch-btn" id="tbtn-map">MAP</div>
+      <div class="touch-btn" id="tbtn-scan">SCN</div>
+    </div>
+  </div>
+  <div id="touch-pause-btn">
+    <div class="touch-btn-sm" id="tbtn-pause">| |</div>
+  </div>
+</div>
+
+<div id="shake-wrap">
+  <canvas id="game-canvas"></canvas>
+</div>
+<div id="crosshair"></div>
+<div id="gun-flash" style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(255,120,0,0.12);pointer-events:none;z-index:9;opacity:0;transition:opacity 0.05s"></div>
+<div id="scanlines"></div>
+<div id="vignette"></div>
+<div id="chromatic"></div>
+<div id="vhs-track"></div>
+<div id="glitch-overlay"></div>
+
+<div id="hud">
+  <div id="hud-objective">OBJECTIVE: COLLECT ALL FRAGMENTS AND ESCAPE</div>
+  <div id="hud-tl">
+    <div>LEVEL: <span id="level-disp">1</span></div>
+    <div>FRAGMENTS: <span id="score-disp">0</span>/<span id="max-disp">7</span></div>
+    <div>SCORE: <span id="pts-disp">0</span></div>
+    <div>STATUS: <span id="status-disp">PROCESSING</span></div>
+    <div id="speedrun-timer">
+      <div class="sr-total">⏱ <span id="timer-total">00:00.0</span></div>
+      <div class="sr-level">LEVEL: <span id="timer-level">00:00.0</span></div>
+    </div>
+    <div id="active-effects"></div>
+  </div>
+  <div id="hud-tr">
+    <canvas id="minimap" width="90" height="90"></canvas>
+  </div>
+  <div id="hud-br">
+    <div class="bar-label">INTEGRITY</div>
+    <div class="bar-track" id="hp-track"><div class="bar-fill" id="hp-fill" style="width:100%"></div></div>
+    <div class="bar-label">DASH</div>
+    <div class="bar-track"><div class="bar-fill" id="dash-fill" style="width:100%"></div></div>
+    <div id="pulse-bar-wrap" style="display:none">
+      <div class="bar-label">LASER <span id="laser-pips" style="letter-spacing:2px">■ ■ ■</span></div>
+      <div class="bar-track"><div class="bar-fill" id="pulse-fill" style="width:100%"></div></div>
+    </div>
+  </div>
+  <div id="msg"></div>
+  <div id="controls-strip">
+    <span class="ck"><span class="k">WASD</span> MOVE</span>
+    <span class="ck" id="dash-ind"><span class="k">SHIFT</span> DASH</span>
+    <span class="ck"><span class="k">E / CLICK</span> LASER</span>
+    <span class="ck"><span class="k">R</span> RELOAD</span>
+    <span class="ck"><span class="k">SPACE</span> HOP</span>
+    <span class="ck"><span class="k">F</span> TERMINAL</span>
+    <span class="ck"><span class="k">M</span> MAP</span>
+    <span class="ck"><span class="k">T</span> SCAN</span>
+  </div>
+</div>
+
+<!-- TITLE -->
+<div class="screen" id="scr-title">
+  <div class="s-term">thinking...<span class="s-cursor"></span></div>
+  <div class="s-label">MAUROSTHOUGHTS PRESENTS</div>
+  <div class="s-title"><span class="s-dead">DEAD_</span>PIXEL<span class="s-ext">.EXE</span></div>
+  <div class="s-ver">v3.1.0 &nbsp;©&nbsp; 1999</div>
+  <div class="s-desc">
+    You are a thought.<br>
+    Navigate the system.<br>
+    Collect the fragments before the metrics find you.<br>
+    <br><span style="opacity:.55">Each level deeper. Each escape harder.</span>
+  </div>
+  <div class="s-actions">
+    <button class="s-btn" id="btn-start">▶ &nbsp;INITIALIZE</button>
+    <button class="s-btn s-btn-alt" id="btn-daily">◆ &nbsp;DAILY RUN <span class="s-date" id="daily-date"></span></button>
+  </div>
+  <div class="s-sub">WASD MOVE &nbsp;·&nbsp; SHIFT DASH &nbsp;·&nbsp; E/CLICK LASER &nbsp;·&nbsp; R RELOAD &nbsp;·&nbsp; SPACE HOP</div>
+  <div class="hs-tabs">
+    <button class="hs-tab active" data-board="all">ALL-TIME</button>
+    <button class="hs-tab" data-board="daily">TODAY</button>
+  </div>
+  <div id="title-scores" class="hs-board" style="margin-top:8px"></div>
+</div>
+
+<!-- GAME OVER -->
+<div class="screen off" id="scr-go">
+  <div id="go-title">
+    <div class="s-term">thought lost.<span class="s-cursor"></span></div>
+    <div class="s-label" style="color:var(--red-glow)">SYSTEM FAILURE</div>
+    <div class="s-title" style="color:var(--red-glow);text-shadow:0 0 24px var(--red-glow),0 0 60px rgba(177,18,18,.4)">MEASURED.</div>
+  </div>
+  <div class="s-story" style="font-size:13px;opacity:.75;margin:14px 0 20px;text-align:center;line-height:2.1;color:var(--text);text-shadow:none;">
+    You were quantified.<br>
+    You were found insufficient.<br>
+    <span id="go-level" style="font-size:10px;opacity:.4;letter-spacing:.15em;color:var(--muted)">REACHED DEPTH: 1</span><br>
+    <span id="go-score" style="font-size:14px;letter-spacing:.2em;color:var(--amber);text-shadow:0 0 8px var(--amber)">SCORE: 0</span><br>
+    <span id="go-terminals" style="font-size:10px;opacity:.5;letter-spacing:.15em;color:var(--cyan);text-shadow:0 0 6px var(--cyan)"></span>
+  </div>
+  <div class="s-actions" style="margin-bottom:18px">
+    <button class="s-btn red" id="btn-restart">↩ &nbsp;REINITIALIZE</button>
+    <button class="s-btn s-btn-alt" data-leave-thought>✎ &nbsp;LEAVE A THOUGHT</button>
+  </div>
+  <div id="go-splits" class="split-display" style="margin-bottom:14px"></div>
+  <div id="go-entry" class="hs-entry" style="display:none;margin-bottom:10px"></div>
+  <div id="go-scores" class="hs-board" style="margin-top:6px"></div>
+</div>
+
+<!-- WIN (level complete) -->
+<div class="screen off" id="scr-win">
+  <div class="s-label" id="win-label">LEVEL COMPLETE</div>
+  <div class="s-title" id="win-title" style="font-size:clamp(42px,10vw,72px);color:var(--cyan);text-shadow:0 0 24px var(--cyan),0 0 60px rgba(var(--ui-rgb),.3)">ESCAPED.</div>
+  <div id="win-desc" class="s-story" style="font-size:13px;opacity:.65;margin:14px 0 20px;text-align:center;line-height:2.1;color:var(--text);text-shadow:none;">
+    <span id="win-flavor">Fragment recovered. Going deeper.</span><br>
+    <span id="win-feature" style="font-size:11px;opacity:.6;color:var(--magenta);letter-spacing:.1em"></span><br>
+    <span id="win-depth" style="font-size:10px;opacity:.4;letter-spacing:.15em;color:var(--muted)"></span>
+  </div>
+  <div id="win-source" class="s-source"></div>
+  <div id="win-splits" style="margin-bottom:18px"></div>
+  <div id="win-hs-entry" class="hs-entry" style="display:none"></div>
+  <div id="win-hs-scores" class="hs-board" style="display:none"></div>
+  <button class="s-btn" id="btn-next">▶ &nbsp;GO DEEPER</button>
+</div>
+
+<!-- PAUSE -->
+<div class="screen off" id="scr-pause">
+  <div class="s-label">SYSTEM HALTED</div>
+  <div class="s-title" style="font-size:clamp(36px,8vw,64px);color:var(--amber);text-shadow:0 0 24px var(--amber),0 0 60px rgba(255,170,0,.3)">PAUSED</div>
+  <div style="font-size:12px;opacity:.5;margin:18px 0 38px;text-align:center;line-height:2.1;color:var(--text);text-shadow:none;letter-spacing:.08em;">
+    DEPTH: <span id="pause-level">1</span> &nbsp;|&nbsp; FRAGMENTS: <span id="pause-score">0</span>/<span id="pause-max">7</span> &nbsp;|&nbsp; INTEGRITY: <span id="pause-hp">100</span>%<br>
+    SCORE: <span id="pause-pts">0</span>
+  </div>
+  <button class="s-btn" id="btn-resume" style="margin-bottom:14px">▶ &nbsp;RESUME</button>
+  <button class="s-btn" id="btn-sound" style="margin-bottom:14px">♪ &nbsp;SOUND: ON</button>
+  <button class="s-btn" id="btn-motion" style="margin-bottom:14px">≈ &nbsp;MOTION: FULL</button>
+  <button class="s-btn red" id="btn-quit">✕ &nbsp;QUIT TO TITLE</button>
+  <a class="s-link" href="/" style="margin-top:22px">← back to mauros<span class="acc">thoughts</span></a>
+  <div class="s-sub" style="opacity:.35;margin-top:24px;animation:none">ESC TO RESUME</div>
+</div>
+
+<!-- TERMINAL OVERLAY -->
+<div id="terminal-overlay" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(8,6,6,0.94);z-index:50;align-items:center;justify-content:center;flex-direction:column;font-family:'Courier New',monospace;">
+  <div style="border:2px solid var(--cyan);padding:30px 40px;max-width:500px;background:rgba(13,13,13,0.9);box-shadow:0 0 40px rgba(var(--ui-rgb),0.3);">
+    <div style="color:var(--cyan);font-size:10px;letter-spacing:0.2em;margin-bottom:12px;opacity:0.6">▸ AUDIO LOG RECOVERED</div>
+    <div id="terminal-text" class="s-story" style="color:var(--cyan);font-size:14px;line-height:1.8;min-height:80px;text-shadow:0 0 8px rgba(var(--ui-rgb),0.5)"></div>
+    <div style="color:var(--cyan);font-size:9px;opacity:0.4;margin-top:16px;letter-spacing:0.15em">PRESS [F] TO CLOSE</div>
+  </div>
+</div>
+
+<!-- BOSS HP BAR -->
+<div id="boss-hud" style="display:none;position:fixed;bottom:40px;left:50%;transform:translateX(-50%);z-index:12;text-align:center;font-family:'Courier New',monospace;">
+  <div style="color:#ff4444;font-size:10px;letter-spacing:0.2em;text-shadow:0 0 8px rgba(255,0,0,0.5);margin-bottom:4px">▸ SYSTEM GUARDIAN</div>
+  <div style="width:280px;height:8px;background:rgba(255,0,0,0.15);border:1px solid rgba(255,0,0,0.4);">
+    <div id="boss-hp-fill" style="width:100%;height:100%;background:linear-gradient(90deg,#ff0000,#ff4444);transition:width 0.3s;"></div>
+  </div>
+</div>
+
+<!-- ACTIVE EFFECTS -->
+
+
+<!-- MODIFIER SELECTION -->
+<div class="screen off" id="scr-mods">
+  <div class="s-label">SYSTEM CALIBRATION</div>
+  <div class="s-title" style="font-size:clamp(28px,6vw,48px);color:var(--amber);text-shadow:0 0 18px var(--amber)">RUN MODIFIER</div>
+  <div style="font-size:11px;opacity:.5;margin:12px 0 24px;color:var(--text);letter-spacing:.08em">
+    Optional challenge — affects score multiplier
+  </div>
+  <div id="mod-list" style="display:flex;flex-direction:column;gap:10px;align-items:center;margin-bottom:24px"></div>
+  <button class="s-btn" id="btn-no-mod">▶ &nbsp;NO MODIFIER (1.0x)</button>
+</div>
+
+
+<script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script is:inline src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/BufferGeometryUtils.js"></script>
+<script is:inline src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script is:inline src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script is:inline src="/js/games/dead-pixel.js"></script>
+<script>
+  import '../../../scripts/thoughts-button.js';
+</script>
+</body>
+</html>

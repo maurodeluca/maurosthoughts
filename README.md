@@ -45,13 +45,24 @@ npm run check    # type-check .astro files
 
 The homepage carousel, RSS feed, sitemap and social tags are generated from the frontmatter.
 
-## Firestore rules
+## Firebase rules
 
 The thought playground's security rules live in `firestore.rules`. Deploy them with:
 
 ```bash
 npx firebase-tools deploy --only firestore:rules
 ```
+
+DEAD_PIXEL.EXE's leaderboards (all-time and daily) use a separate Realtime Database project. Its
+rules live in `firebase/dead-pixel/database.rules.json`:
+
+```bash
+cd firebase/dead-pixel && npx firebase-tools deploy --only database --project dead-pixel-line
+```
+
+The game itself is `src/pages/content/games/dead-pixel.astro` (markup), `public/js/games/dead-pixel.js`
+and `public/css/dead-pixel.css`. Add `?debug` to the URL for the level-jump (L) and god-mode (G) keys;
+runs that use them are not ranked.
 
 ## Licence
 
