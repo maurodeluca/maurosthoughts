@@ -1,6 +1,6 @@
 import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
-import { SITE_NAME, getWritings, writingPath } from '../lib/site';
+import { SITE_NAME, CONTENT_LICENSE, getWritings, writingPath } from '../lib/site';
 
 export async function GET(context: APIContext) {
   const writings = await getWritings();
@@ -14,6 +14,6 @@ export async function GET(context: APIContext) {
       pubDate: w.data.date,
       link: writingPath(w.id),
     })),
-    customData: '<language>en</language>',
+    customData: `<language>en</language><copyright>${CONTENT_LICENSE.name}: ${CONTENT_LICENSE.url}</copyright>`,
   });
 }

@@ -4,7 +4,7 @@ import RadioPlayer from '../../../components/RadioPlayer.astro';
 import HelpTerminal from '../../../components/HelpTerminal.astro';
 import ColorPalette from '../../../components/ColorPalette.astro';
 import {
-  SITE_NAME, AUTHOR, getWritings, writingPath, ogImage, isoDate, markdownToHtml, toScriptJson, type Writing,
+  SITE_NAME, AUTHOR, CONTENT_LICENSE, getWritings, writingPath, ogImage, isoDate, markdownToHtml, toScriptJson, type Writing,
 } from '../../../lib/site';
 
 export async function getStaticPaths() {
@@ -28,6 +28,7 @@ const jsonLd = {
   description,
   image: new URL(ogImage(slug), Astro.site).href,
   datePublished: isoDate(date),
+  license: CONTENT_LICENSE.url,
   author: { '@type': 'Person', name: AUTHOR, url: 'https://github.com/maurodeluca' },
   mainEntityOfPage: { '@type': 'WebPage', '@id': new URL(path, Astro.site).href },
 };
@@ -45,13 +46,24 @@ const jsonLd = {
     publishedTime={isoDate(date)}
     jsonLd={jsonLd}
   />
-  <!-- Lets CSS hide the pre-rendered essay until the typing effect takes over. -->
-  <script is:inline>document.documentElement.classList.add('js');</script>
+  <!-- If the scripts fail (blocked, old browser), reveal the pre-rendered text after a few seconds. -->
+  <script is:inline>
+    document.addEventListener('DOMContentLoaded', function () {
+      setTimeout(function () {
+        var el = document.getElementById('writing');
+        if (el && el.hasAttribute('data-prerendered') && !el.dataset.typing) {
+          el.removeAttribute('data-prerendered');
+          document.querySelectorAll('.content').forEach(function (c) { c.classList.add('visible'); });
+        }
+      }, 10000);
+    });
+  </script>
 </head>
 
 <body class="writing-page">
   {life && <canvas id="lifeCanvas"></canvas>}
 
+  <main>
   <section data-lock>
     <div class="content">
       <div class="control-buttons">
@@ -94,6 +106,7 @@ const jsonLd = {
       <script is:inline type="application/json" id="writing-source" set:html={toScriptJson(source)} />
     </div>
   </section>
+  </main>
 
   <RadioPlayer />
   <nav id="nav" class="visible">
@@ -121,10 +134,8 @@ const jsonLd = {
   </div>
 
   <footer class="copyright">
-    <p>&copy; {date.getUTCFullYear()} {SITE_NAME}. all rights reserved.</p>
+    <p>&copy; {date.getUTCFullYear()} {SITE_NAME}. licensed <a rel="license" href={CONTENT_LICENSE.url}>{CONTENT_LICENSE.name}</a>.</p>
   </footer>
-  <script is:inline src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-  <script is:inline src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
   <script>
     import '../../../scripts/terminal.js';
     import '../../../scripts/radio.js';

@@ -11,6 +11,7 @@ function initHomePage() {
 
   let sceneReady = false;
   let isVisible = false;
+  let inView = false; // section is on screen (animation only runs while it is)
   let animFrameId = null;
 
   // Three.js objects (lazy-initialized)
@@ -111,9 +112,9 @@ function initHomePage() {
     camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
     camera.position.z = 3;
 
-    // Disable antialiasing on mobile for perf; cap pixel ratio at 1 on mobile
+    // Disable antialiasing on mobile for perf; cap the pixel ratio (2 on phones keeps the bulb crisp)
     renderer = new THREE.WebGLRenderer({ alpha: true, antialias: !isMobile });
-    renderer.setPixelRatio(isMobile ? 1 : Math.min(window.devicePixelRatio, 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 2 : 1.5));
     renderer.domElement.style.position = 'absolute';
     renderer.domElement.style.top = 0;
     renderer.domElement.style.left = 0;
@@ -159,27 +160,31 @@ function initHomePage() {
         });
 
         updateBulbY();
-        if (isVisible) startAnimation();
+        if (inView) startAnimation();
       },
       undefined,
       (err) => console.error(err)
     );
 
-    startAnimation();
+    if (inView) startAnimation();
   }
 
-  // --- IntersectionObserver: lazy-load scene + pause/resume animation ---
+  // --- IntersectionObserver: pause/resume animation (and load the scene if not ready yet) ---
   const sectionObserver = new IntersectionObserver((entries) => {
-    const entry = entries[0];
-    if (entry.isIntersecting) {
+    inView = entries[0].isIntersecting;
+    if (inView) {
       if (!sceneReady) initScene();
       else startAnimation();
     } else {
       stopAnimation();
     }
-  }, { rootMargin: '200px 0px' }); // preload 200px before visible
+  });
 
   sectionObserver.observe(section);
+
+  // Warm the scene up off the critical path, so the bulb is usually ready before it's scrolled to.
+  const whenIdle = window.requestIdleCallback || ((cb) => setTimeout(cb, 2000));
+  whenIdle(() => initScene(), { timeout: 4000 });
 
   // --- Typed quote ---
   const quoteTarget = document.getElementById('typed');

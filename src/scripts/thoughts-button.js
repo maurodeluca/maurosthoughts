@@ -5,11 +5,13 @@
  * redirects to the homepage thoughts playground.
  */
 
+// Write-only, so the much smaller Firestore Lite SDK is enough here.
+import { initializeApp } from 'firebase/app';
+import { getFirestore, collection, addDoc } from 'firebase/firestore/lite';
 import firebaseConfig from './firebase-config.js';
 
-// ── Firebase ──
-const app = firebase.initializeApp(firebaseConfig);
-const db  = firebase.firestore();
+const app = initializeApp(firebaseConfig);
+const db  = getFirestore(app);
 
 const COLLECTION = 'thoughts';
 const PAGE       = 'playground';
@@ -74,7 +76,7 @@ async function submit() {
   };
 
   try {
-    await db.collection(COLLECTION).add(doc);
+    await addDoc(collection(db, COLLECTION), doc);
     input.value = '';
     // Redirect to homepage playground
     window.location.href = '/#thoughts';

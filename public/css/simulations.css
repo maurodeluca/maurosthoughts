@@ -388,3 +388,11 @@ footer.copyright p {
 canvas {
   touch-action: none;
 }
+/* Phones: lift the hint above the radio player and footer so they don't overlap. */
+@media (max-width: 600px) {
+  #ui {
+    bottom: 84px;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+  }
+}

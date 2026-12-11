@@ -35,9 +35,16 @@ initSectionNavigation();
 // Initialize pages
 initHomePage();
 
-// three.js is only needed on the homepage; load it as a separate chunk so essay pages skip it.
-if (document.getElementById('shape-container')) {
-  import('./shape.js').then(({ initShape }) => initShape());
+// three.js is only needed on the homepage; load the shape (and three) as a separate chunk once its
+// section is within a screen of the viewport, so essay pages and first paint skip it.
+const shapeContainer = document.getElementById('shape-container');
+if (shapeContainer) {
+  const shapeObserver = new IntersectionObserver((entries) => {
+    if (!entries[0].isIntersecting) return;
+    shapeObserver.disconnect();
+    import('./shape.js').then(({ initShape }) => initShape());
+  }, { rootMargin: '100% 0px' });
+  shapeObserver.observe(shapeContainer.closest('section') || shapeContainer);
 }
 
 // Skip typing button handler
