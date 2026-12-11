@@ -1,3 +1,7 @@
+import { THREE, createRenderer } from './three-compat.js';
+import { initializeApp } from 'firebase/app';
+import { getDatabase, ref as dbRef, query as dbQuery, orderByChild, limitToLast, get as dbGet, push as dbPush } from 'firebase/database';
+
 // ═══════════════════════════════════════════════════════════
 //  DEAD_PIXEL_LINE.EXE v1 — PS1 techno maze crawler + infinite w
 // ═══════════════════════════════════════════════════════════
@@ -179,7 +183,8 @@ const LORE_ENTRIES = [
 ];
 
 // ── Firebase setup ────────────────────────────────────────
-firebase.initializeApp({
+// Named app: the site's thought playground uses the default Firebase app on the same page.
+const dpApp = initializeApp({
   apiKey: "AIzaSyCwk7YWL0WJ0OouA7OW17reL9022lazYpQ",
   authDomain: "dead-pixel-line.firebaseapp.com",
   databaseURL: "https://dead-pixel-line-default-rtdb.europe-west1.firebasedatabase.app",
@@ -187,10 +192,10 @@ firebase.initializeApp({
   storageBucket: "dead-pixel-line.firebasestorage.app",
   messagingSenderId: "970162498167",
   appId: "1:970162498167:web:88e74849ffe2367f83b472"
-});
-const db = firebase.database();
-const allTimeRef = db.ref('highscores');
-const dailyRef = () => db.ref('daily/' + todayKey());
+}, 'dead-pixel');
+const db = getDatabase(dpApp);
+const allTimeRef = dbRef(db, 'highscores');
+const dailyRef = () => dbRef(db, 'daily/' + todayKey());
 // Which board the current run (and the title screen) shows.
 let boardMode = 'all';
 const boardRef = (mode = boardMode) => mode === 'daily' ? dailyRef() : allTimeRef;
@@ -202,8 +207,7 @@ let cachedScores = []; // local cache so UI is snappy
 
 function loadScores(mode = boardMode) {
   // Only the top entries are fetched; the database keeps every run.
-  const q = boardRef(mode).orderByChild('pts').limitToLast(HS_MAX);
-  const doFetch = typeof q.get === 'function' ? q.get() : q.once('value');
+  const doFetch = dbGet(dbQuery(boardRef(mode), orderByChild('pts'), limitToLast(HS_MAX)));
   return doFetch.then(snap => {
     const arr = [];
     snap.forEach(child => {
@@ -221,7 +225,7 @@ function loadScores(mode = boardMode) {
 
 function insertScore(initials, pts) {
   // Database rules accept new entries only (no edits or deletes), so there is no pruning here.
-  return boardRef().push({
+  return dbPush(boardRef(), {
     name: initials.toUpperCase(),
     pts,
     depth: currentLevel,
@@ -1290,7 +1294,7 @@ function stopDrone() {
 
 // ── Renderer ──────────────────────────────────────────────
 const canvas = document.getElementById('game-canvas');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias:false });
+const renderer = createRenderer({ canvas, antialias:false });
 
 // ── 3D Gun + Hands (PS1 low-poly, rendered as overlay) ───
 const gunScene = new THREE.Scene();
@@ -4739,3 +4743,15 @@ animate();
 // Render high scores on initial title screen
 document.body.classList.add('dp-in-menu');
 renderTitleBoard();
+
+// ── Debug hook (?debug only): lets tests and the console drive the game ──
+if (DEBUG) {
+  window.__dp = {
+    setDaily: (v) => { dailyMode = v; },
+    setLevel: (v) => { currentLevel = v; },
+    setGState: (v) => { gState = v; },
+    stopDrone, initLevel, resetPlayer, showScreen, triggerDeath, quitToTitle,
+    get state() { return { currentLevel, gState, score, numFragments, dailyMode, MAZE, theme: getTheme(currentLevel).name }; },
+    winNow: () => { score = numFragments; player.x = exitMesh.position.x; player.z = exitMesh.position.z; },
+  };
+}
