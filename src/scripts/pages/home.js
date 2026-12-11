@@ -101,9 +101,9 @@ function initHomePage() {
     sceneReady = true;
 
     const [threeModule, { GLTFLoader }, { DRACOLoader }] = await Promise.all([
-      import('https://unpkg.com/three@0.182.0/build/three.module.js'),
-      import('https://unpkg.com/three@0.182.0/examples/jsm/loaders/GLTFLoader.js'),
-      import('https://unpkg.com/three@0.182.0/examples/jsm/loaders/DRACOLoader.js')
+      import('three'),
+      import('three/addons/loaders/GLTFLoader.js'),
+      import('three/addons/loaders/DRACOLoader.js')
     ]);
     THREE = threeModule;
 
@@ -135,7 +135,7 @@ function initHomePage() {
 
     // Load model (Draco-compressed)
     const dracoLoader = new DRACOLoader();
-    dracoLoader.setDecoderPath('https://unpkg.com/three@0.182.0/examples/jsm/libs/draco/');
+    dracoLoader.setDecoderPath('/vendor/draco/');
     const loader = new GLTFLoader();
     loader.setDRACOLoader(dracoLoader);
     loader.load(

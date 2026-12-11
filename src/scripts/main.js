@@ -2,7 +2,6 @@ import { initRevealOnScroll } from './core/reveal.js';
 import { initSectionNavigation } from './core/scroll.js';
 import { setTypingSkipped } from './core/typing.js';
 import { initHomePage } from './pages/home.js';
-import { initShape } from './shape.js';
 
 // Nav dropdown
 const navDropdown = document.querySelector('.nav-dropdown');
@@ -35,7 +34,11 @@ initSectionNavigation();
 
 // Initialize pages
 initHomePage();
-initShape();
+
+// three.js is only needed on the homepage; load it as a separate chunk so essay pages skip it.
+if (document.getElementById('shape-container')) {
+  import('./shape.js').then(({ initShape }) => initShape());
+}
 
 // Skip typing button handler
 const skipBtn = document.getElementById('skipTyping');

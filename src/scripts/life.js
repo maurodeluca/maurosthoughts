@@ -86,3 +86,5 @@ lifeBtn.addEventListener('click', () => {
 window.addEventListener('resize', () => {
   if (lifeRunning) resizeCanvas();
 });
+
+export {};

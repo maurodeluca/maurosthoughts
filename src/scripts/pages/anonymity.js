@@ -1,3 +1,4 @@
+import { detectIncognito } from 'detectincognitojs';
 import { typeText, markdownToHtml } from '../core/typing.js';
 
 async function showLocked(writingEl, contentText) {
