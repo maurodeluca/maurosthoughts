@@ -587,3 +587,8 @@ body.dp-in-menu #thoughts-panel { display: block; }
   .hs-tabs { margin-top: 10px; }
   #thoughts-panel { width: calc(100vw - 32px); }
 }
+
+/* Terminal logs: the typed text sits over an invisible full copy, so the box keeps its final size. */
+#terminal-text { display: grid; }
+#terminal-text > span { grid-area: 1 / 1; white-space: pre-line; }
+#terminal-text .tt-ghost { visibility: hidden; }
