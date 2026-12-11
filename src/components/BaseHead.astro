@@ -12,9 +12,11 @@ interface Props {
   publishedTime?: string;
   keywords?: string;
   jsonLd: Record<string, unknown>;
+  /** Pages with their own full-screen styling (the game) skip the site stylesheet. */
+  siteStyles?: boolean;
 }
 
-const { title, description, path, image, type = 'website', publishedTime, keywords, jsonLd } = Astro.props;
+const { title, description, path, image, type = 'website', publishedTime, keywords, jsonLd, siteStyles = true } = Astro.props;
 const canonical = new URL(path, Astro.site);
 const imageUrl = new URL(image, Astro.site);
 ---
@@ -40,7 +42,7 @@ const imageUrl = new URL(image, Astro.site);
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:creator" content="@maurodeluca" />
 <meta name="twitter:image" content={imageUrl} />
-<link rel="stylesheet" href="/css/styles.css" />
+{siteStyles && <link rel="stylesheet" href="/css/styles.css" />}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" sizes="180x180" href="/favicon.svg" />
 <script is:inline type="application/ld+json" set:html={toScriptJson(jsonLd)} />
