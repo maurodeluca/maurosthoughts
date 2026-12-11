@@ -3,7 +3,7 @@ import BaseHead from '../components/BaseHead.astro';
 import RadioPlayer from '../components/RadioPlayer.astro';
 import HelpTerminal from '../components/HelpTerminal.astro';
 import ColorPalette from '../components/ColorPalette.astro';
-import { SITE_NAME, SITE_DESCRIPTION, AUTHOR, getWritings, writingPath, cardImage, cardDate, ogImage } from '../lib/site';
+import { SITE_NAME, SITE_DESCRIPTION, AUTHOR, CONTENT_LICENSE, getWritings, writingPath, cardImage, cardDate, ogImage } from '../lib/site';
 
 const writings = await getWritings();
 const latest = writings[0];
@@ -32,9 +32,10 @@ const jsonLd = {
 </head>
 
 <body class="home-page">
+  <main>
   <!-- INTRO -->
   <section id="home" data-lock>
-    <div class="content">
+    <div class="content visible intro-fade">
       <div class="terminal">
         <div class="cursor-line">
           thinking...<span class="cursor"></span>
@@ -211,6 +212,8 @@ const jsonLd = {
     <div id="thoughts-container"></div>
   </section>
 
+  </main>
+
   <div class="section-arrow last-section">↑</div>
   <div class="section-arrow">↓</div>
 
@@ -228,11 +231,11 @@ const jsonLd = {
             <polyline points="6 9 12 15 18 9"/>
           </svg>
         </button>
-        <ul class="nav-menu" role="menu">
-          <li><a href="#writings" role="menuitem">vibe<span class="accent">writing</span></a></li>
-          <li><a href="#simulations" role="menuitem">simulation<span class="accent">theory</span></a></li>
-          <li><a href="#games" role="menuitem">retro<span class="accent">arcade</span></a></li>
-          <li><a href="#thoughts" role="menuitem">thought<span class="accent">playground</span></a></li>
+        <ul class="nav-menu">
+          <li><a href="#writings">vibe<span class="accent">writing</span></a></li>
+          <li><a href="#simulations">simulation<span class="accent">theory</span></a></li>
+          <li><a href="#games">retro<span class="accent">arcade</span></a></li>
+          <li><a href="#thoughts">thought<span class="accent">playground</span></a></li>
         </ul>
       </div>
     </div>
@@ -283,16 +286,36 @@ const jsonLd = {
     </svg>
   </button>
   <footer class="copyright">
-    <p>&copy; maurosthoughts. all rights reserved.</p>
+    <p>&copy; {SITE_NAME}. essays licensed <a rel="license" href={CONTENT_LICENSE.url}>{CONTENT_LICENSE.name}</a>.</p>
   </footer>
-  <script is:inline src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-  <script is:inline src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
   <script>
     import '../scripts/terminal.js';
     import '../scripts/radio.js';
     import '../scripts/writing-carousel.js';
-    import '../scripts/thoughts.js';
     import '../scripts/main.js';
+
+    // Firestore is the heaviest dependency: load the playground when the browser is idle, or as
+    // soon as its section is within a screen of the viewport, whichever comes first.
+    const thoughtsSection = document.getElementById('thoughts');
+    let thoughtsLoaded = false;
+    const loadThoughts = () => {
+      if (thoughtsLoaded) return;
+      thoughtsLoaded = true;
+      import('../scripts/thoughts.js');
+    };
+    if (thoughtsSection) {
+      const io = new IntersectionObserver((entries) => {
+        if (entries[0].isIntersecting) { io.disconnect(); loadThoughts(); }
+      }, { rootMargin: '100% 0px' });
+      io.observe(thoughtsSection);
+    }
+    const whenIdle = window.requestIdleCallback || ((cb) => setTimeout(cb, 3000));
+    whenIdle(loadThoughts, { timeout: 6000 });
+
+    // Floating chat button → scroll to the playground (works before thoughts.js has loaded).
+    document.getElementById('thoughts-toggle')?.addEventListener('click', () => {
+      thoughtsSection?.scrollIntoView({ behavior: 'smooth' });
+    });
   </script>
 </body>
 

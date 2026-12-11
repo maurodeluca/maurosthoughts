@@ -9,6 +9,7 @@ function initWritingPage() {
   if (!writingEl || !introEl || !sourceEl) return;
 
   const contentText = JSON.parse(sourceEl.textContent);
+  writingEl.dataset.typing = '1'; // tells the no-JS fallback in the page head to stand down
 
   typeText(introEl.dataset.text || '', introEl, 45, () => {
     setTimeout(() => {

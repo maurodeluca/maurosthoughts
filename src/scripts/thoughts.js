@@ -6,11 +6,14 @@
  * fade out when expired, and are cleaned up from Firestore on read.
  */
 
+import { initializeApp } from 'firebase/app';
+import {
+  getFirestore, collection, addDoc, deleteDoc, query, where, orderBy, limit, onSnapshot,
+} from 'firebase/firestore';
 import firebaseConfig from './firebase-config.js';
 
-// ── Firebase SDK (compat CDN loaded in HTML) ──
-const app  = firebase.initializeApp(firebaseConfig);
-const db   = firebase.firestore();
+const app = initializeApp(firebaseConfig);
+const db  = getFirestore(app);
 
 const PAGE = 'playground';
 const COLLECTION = 'thoughts';
@@ -44,11 +47,11 @@ palette?.querySelectorAll('.color-swatch').forEach(swatch => {
 const fsBtn     = document.getElementById('thoughts-fullscreen');
 const section   = document.getElementById('thoughts');
 
-// ── Floating chat button → scroll to playground ──
-const toggleBtn = document.getElementById('thoughts-toggle');
-toggleBtn?.addEventListener('click', () => {
-  section?.scrollIntoView({ behavior: 'smooth' });
-});
+// Only animate bubbles while the playground is on screen.
+let sectionInView = false;
+if (section) {
+  new IntersectionObserver((entries) => { sectionInView = entries[0].isIntersecting; }).observe(section);
+}
 
 function exitFullscreen() {
   if (!section?.classList.contains('fullscreen')) return;
@@ -105,7 +108,7 @@ async function submit() {
   };
 
   try {
-    await db.collection(COLLECTION).add(doc);
+    await addDoc(collection(db, COLLECTION), doc);
     input.value = '';
   } catch (err) {
     console.error('[thoughts] write failed:', err);
@@ -114,27 +117,29 @@ async function submit() {
 
 // ── Listen for real-time thoughts ──
 function listenThoughts() {
-  db.collection(COLLECTION)
-    .where('page', '==', PAGE)
-    .orderBy('createdAt', 'desc')
-    .limit(50)
-    .onSnapshot((snapshot) => {
-      const now = Date.now();
-      thoughts = [];
+  const q = query(
+    collection(db, COLLECTION),
+    where('page', '==', PAGE),
+    orderBy('createdAt', 'desc'),
+    limit(50),
+  );
+  onSnapshot(q, (snapshot) => {
+    const now = Date.now();
+    thoughts = [];
 
-      snapshot.forEach((doc) => {
-        const d = doc.data();
-        if (d.expiresAt > now) {
-          thoughts.push({ id: doc.id, ...d });
-        } else {
-          doc.ref.delete().catch(() => {});
-        }
-      });
-
-      renderBubbles();
-    }, (err) => {
-      console.error('[thoughts] listen error:', err);
+    snapshot.forEach((doc) => {
+      const d = doc.data();
+      if (d.expiresAt > now) {
+        thoughts.push({ id: doc.id, ...d });
+      } else {
+        deleteDoc(doc.ref).catch(() => {});
+      }
     });
+
+    renderBubbles();
+  }, (err) => {
+    console.error('[thoughts] listen error:', err);
+  });
 }
 
 // ── Render floating bubbles ──
@@ -189,7 +194,7 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 function brownianStep() {
   if (!container) return;
-  if (reducedMotion.matches) { requestAnimationFrame(brownianStep); return; }
+  if (reducedMotion.matches || !sectionInView) { requestAnimationFrame(brownianStep); return; }
   const w = container.offsetWidth;
   const h = container.offsetHeight;
   const jitter   = 0.35;

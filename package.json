@@ -15,7 +15,8 @@
     "@astrojs/rss": "^4.0.20",
     "astro": "^7.5.0",
     "detectincognitojs": "^1.9.0",
-    "three": "^0.182.0"
+    "firebase": "^13.5.0",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

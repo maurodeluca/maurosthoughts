@@ -5,6 +5,12 @@ export const SITE_DESCRIPTION =
   'Thoughts on work, technology, creativity, and systems — essays and notes by maurodeluca.';
 export const AUTHOR = 'maurodeluca';
 
+/** Licence for the essays (see LICENSE.md). */
+export const CONTENT_LICENSE = {
+  name: 'CC BY-NC 4.0',
+  url: 'https://creativecommons.org/licenses/by-nc/4.0/',
+};
+
 export type Writing = CollectionEntry<'writings'>;
 
 /** All writings, newest first. */

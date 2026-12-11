@@ -11,7 +11,8 @@ A minimalist, alternative personal blog that unfolds like a manifesto. Features:
 ## Stack
 
 Built with [Astro](https://astro.build) as a static site and deployed to GitHub Pages by
-`.github/workflows/deploy.yml` on every push to `main`.
+`.github/workflows/deploy.yml` on every push to `main`. Pull requests run
+`.github/workflows/ci.yml`: type-check, build, and a Lighthouse report (`lighthouserc.json`).
 
 ```text
 src/content/writings/   essays (Markdown + frontmatter): the single source for each essay
@@ -51,3 +52,8 @@ The thought playground's security rules live in `firestore.rules`. Deploy them w
 ```bash
 npx firebase-tools deploy --only firestore:rules
 ```
+
+## Licence
+
+Essays are licensed [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/); everything else
+is all rights reserved. See [LICENSE.md](LICENSE.md).

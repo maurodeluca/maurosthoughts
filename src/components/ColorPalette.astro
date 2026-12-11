@@ -13,7 +13,7 @@ const colors = [
     <button class:list={['color-swatch', { active: i === 0 }]} data-color={name} style={`--swatch: ${hex}`} aria-label={label}></button>
   ))}
 </div>
-<select id="thoughts-ttl">
+<select id="thoughts-ttl" aria-label="How long the thought lasts">
   <option value="1h">1h</option>
   <option value="6h">6h</option>
   <option value="24h" selected>24h</option>

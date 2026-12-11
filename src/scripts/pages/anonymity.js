@@ -31,6 +31,7 @@ async function showLocked(writingEl, contentText) {
 async function initAnonymityPage() {
   const writingEl = document.getElementById('writing');
   if (!writingEl) return;
+  writingEl.dataset.typing = '1'; // tells the no-JS fallback in the page head to stand down
 
   const introTarget = document.getElementById('intro');
   const sourceEl = document.getElementById('writing-source');

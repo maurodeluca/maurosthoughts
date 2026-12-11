@@ -130,6 +130,7 @@ async function openTerminal() {
     if (!overlay.classList.contains('active')) {
         overlay.classList.add('active');
         overlay.setAttribute('aria-hidden', 'false');
+        overlay.inert = false;
         input.focus();
         if (!booted) {
             await boot();
@@ -184,6 +185,7 @@ function closeTerminal() {
     input.blur();
     overlay.classList.remove('active');
     overlay.setAttribute('aria-hidden', 'true');
+    overlay.inert = true;
     output.innerHTML = '';
     commandInProgress = false;
     overlay.style.background = '';

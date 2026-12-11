@@ -44,3 +44,5 @@ const imageUrl = new URL(image, Astro.site);
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" sizes="180x180" href="/favicon.svg" />
 <script is:inline type="application/ld+json" set:html={toScriptJson(jsonLd)} />
+<!-- Marks JS as available so CSS can hide content that scripts will reveal. -->
+<script is:inline>document.documentElement.classList.add('js');</script>
