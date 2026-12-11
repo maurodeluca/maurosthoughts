@@ -162,11 +162,14 @@ export function updatePlayer(dt){
       const overlay=document.getElementById('terminal-overlay');
       overlay.style.display='flex';
       const textEl=document.getElementById('terminal-text');
-      textEl.textContent='';
       const msg=S.LORE_ENTRIES[loreIdx];
+      // An invisible full copy reserves the final size, so the box doesn't grow while typing.
+      textEl.querySelector('.tt-ghost').textContent=msg;
+      const live=textEl.querySelector('.tt-live');
+      live.textContent='';
       let ci=0;
       const typeInterval=setInterval(()=>{
-        if(ci<msg.length){ textEl.textContent+=msg[ci]; ci++; }
+        if(ci<msg.length){ live.textContent+=msg[ci]; ci++; }
         else clearInterval(typeInterval);
       },35);
       const dismissFn=(ev)=>{
