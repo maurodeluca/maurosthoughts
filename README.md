@@ -60,9 +60,18 @@ rules live in `firebase/dead-pixel/database.rules.json`:
 cd firebase/dead-pixel && npx firebase-tools deploy --only database --project dead-pixel-line
 ```
 
-The game itself is `src/pages/content/games/dead-pixel.astro` (markup), `public/js/games/dead-pixel.js`
-and `public/css/dead-pixel.css`. Add `?debug` to the URL for the level-jump (L) and god-mode (G) keys;
-runs that use them are not ranked.
+The game is `src/pages/content/games/dead-pixel.astro` (markup), `public/css/dead-pixel.css` and the
+modules in `src/scripts/games/dead-pixel/` (bundled, three.js from npm):
+
+- `main.js` is the entry: it imports the feature modules in their original execution order
+  (`data`, `leaderboard`, `timer`, `phrases`, `maze`, `level-config`, `audio`, `render`, `world`, `input`,
+  `effects`, `hud`, `flow`, `player`, `enemies`, `pickups`, `events`, `boss`, `exit`), then runs the loop.
+- `state.js` holds `S`, the state shared between modules. Functions are imported from earlier
+  modules; calls to later modules go through `S` so the evaluation order never changes.
+- `three-compat.js` makes current three.js render like r128, which the game was tuned for.
+
+Add `?debug` to the URL for the level-jump (L) and god-mode (G) keys and a `window.__dp` console hook;
+runs that use the keys are not ranked.
 
 ## Licence
 
