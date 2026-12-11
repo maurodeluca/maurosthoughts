@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://maurosthoughts.com/sitemap.xml
