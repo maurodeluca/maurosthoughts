@@ -8,25 +8,38 @@ A minimalist, alternative personal blog that unfolds like a manifesto. Features:
 - Hidden navigation revealed at the end
 - Editorial, red/black color palette with minimal design
 
-## Future plans
+## Stack
 
-- Convert content to Markdown for easier writing
-- Upgrade to Astro for static site generation
-- Publish long-form essays directly from markdown files
+Built with [Astro](https://astro.build) as a static site and deployed to GitHub Pages by
+`.github/workflows/deploy.yml` on every push to `main`.
 
-## Usage
+```text
+src/content/writings/   essays (Markdown + frontmatter): the single source for each essay
+src/pages/              homepage, essay route, feed.xml, sitemap.xml
+src/components/         shared markup (head, radio, help terminal, colour palette)
+public/                 served as-is: css, js, images, models, simulations, games, narration .txt
+```
 
-1. Clone the repository
-2. Serve the folder locally (root-relative paths need a server), e.g. `python3 -m http.server`
-3. Or deploy to GitHub Pages / Netlify for live hosting
+The essay text is pre-rendered into the HTML (readable by search engines, link previews and
+no-JS readers), then replayed by the typing effect in `public/js/pages/writing.js`.
+
+## Development
+
+```bash
+npm install
+npm run dev      # http://localhost:4321
+npm run build    # outputs dist/
+npm run check    # type-check .astro files
+```
 
 ## Publishing a new essay
 
-Besides the essay page itself, update:
+1. Add `src/content/writings/<slug>.md`. Copy the frontmatter from an existing essay
+   (`title`, `heading`, `intro`, `description`, `date`, `card`, optional `features`).
+2. Add `images/writings/<slug>.webp` (card, ~900px wide) and `<slug>-og.jpg` (1200×630) under `public/`.
+3. Add the narration script `public/content/writings/<slug>.txt` (read aloud by the speaker button).
 
-- the carousel card in `index.html`
-- `sitemap.xml` and `feed.xml` (RSS)
-- `images/writings/<slug>.webp` (card, ~900px) and `<slug>-og.jpg` (1200×630 social preview)
+The homepage carousel, RSS feed, sitemap and social tags are generated from the frontmatter.
 
 ## Firestore rules
 

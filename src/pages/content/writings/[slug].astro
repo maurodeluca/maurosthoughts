@@ -1,0 +1,139 @@
+---
+import BaseHead from '../../../components/BaseHead.astro';
+import RadioPlayer from '../../../components/RadioPlayer.astro';
+import HelpTerminal from '../../../components/HelpTerminal.astro';
+import ColorPalette from '../../../components/ColorPalette.astro';
+import {
+  SITE_NAME, AUTHOR, getWritings, writingPath, ogImage, isoDate, markdownToHtml, toScriptJson, type Writing,
+} from '../../../lib/site';
+
+export async function getStaticPaths() {
+  const writings = await getWritings();
+  return writings.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props as { entry: Writing };
+const { title, heading, intro, description, date, features } = entry.data;
+const slug = entry.id;
+const source = (entry.body ?? '').replace(/^\n+/, '');
+const path = writingPath(slug);
+const pageTitle = `${title} — ${SITE_NAME}`;
+const life = features.includes('life');
+const incognito = features.includes('incognito');
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: title,
+  description,
+  image: new URL(ogImage(slug), Astro.site).href,
+  datePublished: isoDate(date),
+  author: { '@type': 'Person', name: AUTHOR, url: 'https://github.com/maurodeluca' },
+  mainEntityOfPage: { '@type': 'WebPage', '@id': new URL(path, Astro.site).href },
+};
+---
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <BaseHead
+    title={pageTitle}
+    description={description}
+    path={path}
+    image={ogImage(slug)}
+    type="article"
+    publishedTime={isoDate(date)}
+    jsonLd={jsonLd}
+  />
+  <!-- Lets CSS hide the pre-rendered essay until the typing effect takes over. -->
+  <script is:inline>document.documentElement.classList.add('js');</script>
+</head>
+
+<body class="writing-page">
+  {life && <canvas id="lifeCanvas"></canvas>}
+
+  <section data-lock>
+    <div class="content">
+      <div class="control-buttons">
+        {life && <button id="lifeBtn" class="typing-toggle">life</button>}
+        <button id="skipTyping" class="typing-toggle">skip</button>
+        <button id="shareBtn" class="typing-toggle share-btn" aria-label="Share this page">share</button>
+      </div>
+      <div class="terminal">
+        <div class="cursor-line">
+          thought.<span class="cursor"></span>
+        </div>
+      </div>
+
+      <h1 set:html={heading} />
+      <div class="typed" id="intro" data-text={intro}></div>
+      <div class="divider"></div>
+      <div id="read-text" class="audio-icon" data-target={`/content/writings/${slug}.txt`}>
+        <svg viewBox="0 0 24 24" width="28" height="28">
+          <path d="M3 9v6h4l5 4V5L7 9H3z" />
+          <path d="M16 8c1.5 1.5 1.5 6.5 0 8" class="wave" />
+          <path d="M18.5 5.5c3 3 3 10 0 13" class="wave" />
+        </svg>
+      </div>
+      {incognito ? (
+        <div class="writing-wrapper">
+          <div class="typed" id="writing" data-prerendered set:html={markdownToHtml(source)} />
+          <div class="incognito-overlay" id="incognito-overlay">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-label="Incognito">
+              <path d="M16 18 C16 10, 32 10, 32 18" fill="currentColor"/>
+              <ellipse cx="24" cy="18.5" rx="14" ry="2.8" fill="currentColor"/>
+              <circle cx="16.5" cy="30" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/>
+              <circle cx="31.5" cy="30" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/>
+              <path d="M23 28.5 C23.5 26, 24.5 26, 25 28.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+      ) : (
+        <div class="typed" id="writing" data-prerendered set:html={markdownToHtml(source)} />
+      )}
+      <script is:inline type="application/json" id="writing-source" set:html={toScriptJson(source)} />
+    </div>
+  </section>
+
+  <RadioPlayer />
+  <nav id="nav" class="visible">
+    <a href="/" class="nav-home" aria-label="Home">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+        <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+      </svg>
+    </a>
+  </nav>
+  <HelpTerminal hidden />
+
+  <!-- Floating thoughts button -->
+  <button id="thoughts-toggle" aria-label="Leave a thought">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+    </svg>
+  </button>
+  <div id="thoughts-panel">
+    <label>leave a thought</label>
+    <textarea id="thoughts-input" maxlength="200" placeholder="what are you thinking?"></textarea>
+    <div class="thoughts-controls">
+      <ColorPalette />
+      <button id="thoughts-submit">drop</button>
+    </div>
+  </div>
+
+  <footer class="copyright">
+    <p>&copy; {date.getUTCFullYear()} {SITE_NAME}. all rights reserved.</p>
+  </footer>
+  <script is:inline src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script is:inline src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  {incognito && <script is:inline src="/js/detectIncognito.min.js"></script>}
+  <script is:inline type="module" src={incognito ? '/js/pages/anonymity.js' : '/js/pages/writing.js'}></script>
+  <script is:inline type="module" src="/js/terminal.js"></script>
+  <script is:inline type="module" src="/js/radio.js"></script>
+  <script is:inline type="module" src="/js/read.js"></script>
+  <script is:inline type="module" src="/js/share.js"></script>
+  <script is:inline type="module" src="/js/thoughts-button.js"></script>
+  <script is:inline type="module" src="/js/main.js"></script>
+  {life && <script is:inline src="/js/life.js"></script>}
+</body>
+
+</html>

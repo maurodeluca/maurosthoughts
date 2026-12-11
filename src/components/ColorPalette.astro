@@ -1,0 +1,21 @@
+---
+const colors = [
+  ['red', '#b11212', 'Red'],
+  ['blue', '#1264b1', 'Blue'],
+  ['green', '#12b150', 'Green'],
+  ['yellow', '#c89612', 'Yellow'],
+  ['purple', '#8212b1', 'Purple'],
+  ['pink', '#ff69b4', 'Pink'],
+];
+---
+<div id="thoughts-palette">
+  {colors.map(([name, hex, label], i) => (
+    <button class:list={['color-swatch', { active: i === 0 }]} data-color={name} style={`--swatch: ${hex}`} aria-label={label}></button>
+  ))}
+</div>
+<select id="thoughts-ttl">
+  <option value="1h">1h</option>
+  <option value="6h">6h</option>
+  <option value="24h" selected>24h</option>
+  <option value="7d">7d</option>
+</select>

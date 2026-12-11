@@ -1,0 +1,25 @@
+---
+interface Props {
+  /** Essay pages ship the terminal markup (terminal.js expects it) but keep it hidden. */
+  hidden?: boolean;
+}
+const { hidden = false } = Astro.props;
+const hide = hidden ? 'display:none;' : undefined;
+---
+<a href="#" id="help-terminal" class="help-corner" aria-label="Help" style={hide}>
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"
+    stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="10" />
+    <path d="M9.5 9a2.5 2.5 0 1 1 4.5 1.5c-.5.7-1.5 1.2-1.5 2.5" />
+    <circle cx="12" cy="17" r="1" />
+  </svg>
+</a>
+<div id="terminal-overlay" class="terminal-overlay" aria-hidden="true" style={hide}>
+  <div class="terminal-window">
+    <div id="terminal-output"></div>
+    <div class="terminal-input-line">
+      <span class="prompt">></span>
+      <input type="text" id="terminal-input" autocomplete="off" spellcheck="false" />
+    </div>
+  </div>
+</div>
