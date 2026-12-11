@@ -1,0 +1,44 @@
+---
+import RadioPlayer from '../components/RadioPlayer.astro';
+import { SITE_NAME } from '../lib/site';
+
+interface Props {
+  /** Short slug-style title, e.g. "gargantua". */
+  title: string;
+  canvasId: string;
+  info: string;
+  hint: string;
+}
+
+const { title, canvasId, info, hint } = Astro.props;
+---
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>{SITE_NAME} - {title}</title>
+  <link rel="stylesheet" href="/css/simulations.css">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+
+<body>
+  <nav id="nav" class="visible">
+    <a href="/" class="nav-home" aria-label="Home">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+        <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+      </svg>
+    </a>
+  </nav>
+  <canvas id={canvasId}></canvas>
+  <div id="info">{info}</div>
+  <div id="ui" set:html={hint} />
+  <RadioPlayer />
+  <footer class="copyright">
+    <p>&copy; 2026 {SITE_NAME}. all rights reserved.</p>
+  </footer>
+  <slot />
+</body>
+
+</html>

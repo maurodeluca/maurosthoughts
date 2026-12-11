@@ -1,0 +1,56 @@
+---
+import { SITE_NAME } from '../lib/site';
+---
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>not found — {SITE_NAME}</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#0d0d0d" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+</head>
+
+<body>
+  <section class="not-found">
+    <div class="content visible">
+      <div class="terminal">
+        <div class="cursor-line">
+          404: thought not found.<span class="cursor"></span>
+        </div>
+      </div>
+
+      <h1>lost<span class="accent">thought</span></h1>
+      <div class="divider"></div>
+      <p>Whatever was here has faded,<br />like everything in the playground.</p>
+      <p><a class="home-link" href="/">← back to mauros<span class="accent">thoughts</span></a></p>
+    </div>
+  </section>
+</body>
+
+</html>
+
+<style>
+  .not-found {
+    min-height: 100vh;
+  }
+
+  .home-link {
+    display: inline-block;
+    margin-top: 1rem;
+    padding: 8px 16px;
+    border: 1px solid var(--accent);
+    color: var(--text);
+    font-family: 'Courier New', monospace;
+    text-decoration: none;
+    opacity: 0.8;
+    transition: opacity 0.2s ease;
+  }
+
+  .home-link:hover {
+    opacity: 1;
+  }
+</style>

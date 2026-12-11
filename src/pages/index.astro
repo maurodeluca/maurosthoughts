@@ -285,21 +285,15 @@ const jsonLd = {
   <footer class="copyright">
     <p>&copy; maurosthoughts. all rights reserved.</p>
   </footer>
-  <!-- Three.js addons (GLTFLoader, DRACOLoader) import the bare "three" specifier. -->
-  <script is:inline type="importmap">
-    {
-      "imports": {
-        "three": "https://unpkg.com/three@0.182.0/build/three.module.js"
-      }
-    }
-  </script>
   <script is:inline src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script is:inline src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
-  <script is:inline type="module" src="/js/terminal.js"></script>
-  <script is:inline type="module" src="/js/radio.js"></script>
-  <script is:inline type="module" src="/js/writing-carousel.js"></script>
-  <script is:inline type="module" src="/js/thoughts.js"></script>
-  <script is:inline type="module" src="/js/main.js"></script>
+  <script>
+    import '../scripts/terminal.js';
+    import '../scripts/radio.js';
+    import '../scripts/writing-carousel.js';
+    import '../scripts/thoughts.js';
+    import '../scripts/main.js';
+  </script>
 </body>
 
 </html>

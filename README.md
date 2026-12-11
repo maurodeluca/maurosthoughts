@@ -17,11 +17,14 @@ Built with [Astro](https://astro.build) as a static site and deployed to GitHub 
 src/content/writings/   essays (Markdown + frontmatter): the single source for each essay
 src/pages/              homepage, essay route, feed.xml, sitemap.xml
 src/components/         shared markup (head, radio, help terminal, colour palette)
-public/                 served as-is: css, js, images, models, simulations, games, narration .txt
+src/layouts/            simulation page layout
+src/scripts/            client JS, bundled by Astro/Vite (three.js comes from npm)
+public/                 served as-is: css, images, models, games, narration .txt
+tools/copy-draco.mjs    copies the Draco decoder from three into public/vendor/ (runs before dev/build)
 ```
 
 The essay text is pre-rendered into the HTML (readable by search engines, link previews and
-no-JS readers), then replayed by the typing effect in `public/js/pages/writing.js`.
+no-JS readers), then replayed by the typing effect in `src/scripts/pages/writing.js`.
 
 ## Development
 
