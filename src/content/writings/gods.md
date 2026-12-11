@@ -1,8 +1,8 @@
 ---
-title: "understanding the gods"
-heading: 'understanding<span class="accent"><span class="space"> </span>the</span><span class="space"> </span>gods'
-intro: "On becoming archaeologists of minds we built."
-description: "Artificial intelligence is outpacing our ability to understand it. Soon we may study its discoveries the way we study the ruins of lost civilisations."
+title: "the gods we built"
+heading: 'the<span class="accent"><span class="space"> </span>gods</span><span class="space"> </span>we<span class="accent"><span class="space"> </span>built</span>'
+intro: "On becoming archaeologists of the future."
+description: "Superintelligence is arriving faster than we can understand it. We may become its archaeologists, or its worshippers."
 date: 2026-12-11
 card:
   title: "On digital archaeology"
@@ -84,6 +84,22 @@ We would not be overthrown. **We would be outgrown.**
 The ancient world had a word for those who stood between people and the gods: *priests*. People whose authority came not from their own knowledge but from claiming to interpret something greater. I suspect we will see a new priesthood emerge. Interpreters, translators, explainers. People who sit between the machines and everyone else, and whose power comes from being *closer* to an understanding none of us fully have.
 
 That should worry us as much as the machines do.
+
+There is another discomfort, quieter than the fear of losing control. **It is the feeling of effort becoming optional.**
+
+The struggle used to be the point. You sat with a problem for days. You got it wrong, then less wrong. Somewhere in that grind, understanding formed, and with it a sense that the answer was *yours*.
+
+Now the answer arrives in seconds. The analysis is done, the code is written, the essay drafted, the proof checked. And there is a strange hollowness in that. Not because the result is wrong, but because **nothing was earned.** We are left holding conclusions we did not walk towards.
+
+Chess players have lived with this for a long time.
+
+In 1997, Deep Blue beat Garry Kasparov, and the best player in the world was no longer a person. Today, any phone can run an engine that would crush every grandmaster who has ever lived. Players prepare with engines, review their games with engines, and watch broadcasts where an evaluation bar tells the audience who is winning before the players themselves know.
+
+Engines play moves that look wrong. Moves no human would consider. Commentators call them *"computer moves"*, said with a mix of admiration and unease. The engine can show you the line, but it cannot tell you *why* in a way you can feel. You learn to trust a number you cannot fully explain.
+
+And yet, chess did not die. **It grew.** More people play now than ever before. Humans still sit across from each other, sweating over positions a machine solved before the first move. Not because they can beat the engine, but because the struggle was never really about beating anything. It was about *thinking*.
+
+Chess players understood long ago what the rest of us are only now discovering: **when a machine can do the work, the work becomes a choice.** And the meaning moves from the answer to the act of reaching for it.
 
 I don't write this out of fear, exactly. More out of a kind of awe.
 
