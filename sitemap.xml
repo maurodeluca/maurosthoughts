@@ -1,28 +1,44 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>/index.html</loc>
-    <lastmod>2026-02-12</lastmod>
+    <loc>https://maurosthoughts.com/</loc>
+    <lastmod>2026-06-09</lastmod>
     <priority>1.00</priority>
   </url>
   <url>
-    <loc>/content/writings/manifesto.html</loc>
-    <lastmod>2026-02-12</lastmod>
+    <loc>https://maurosthoughts.com/content/writings/anonymity.html</loc>
+    <lastmod>2026-06-09</lastmod>
     <priority>0.80</priority>
   </url>
   <url>
-    <loc>/content/writings/existence.html</loc>
-    <lastmod>2026-02-12</lastmod>
-    <priority>0.80</priority>
-  </url>
-  <url>
-    <loc>/content/writings/cancer.html</loc>
+    <loc>https://maurosthoughts.com/content/writings/cancer.html</loc>
     <lastmod>2026-02-22</lastmod>
     <priority>0.80</priority>
   </url>
   <url>
-    <loc>/content/writings/anonymity.html</loc>
-    <lastmod>2026-06-04</lastmod>
+    <loc>https://maurosthoughts.com/content/writings/existence.html</loc>
+    <lastmod>2026-02-02</lastmod>
     <priority>0.80</priority>
+  </url>
+  <url>
+    <loc>https://maurosthoughts.com/content/writings/manifesto.html</loc>
+    <lastmod>2026-01-23</lastmod>
+    <priority>0.80</priority>
+  </url>
+  <url>
+    <loc>https://maurosthoughts.com/content/simulations/nebula.html</loc>
+    <priority>0.50</priority>
+  </url>
+  <url>
+    <loc>https://maurosthoughts.com/content/simulations/supernova.html</loc>
+    <priority>0.50</priority>
+  </url>
+  <url>
+    <loc>https://maurosthoughts.com/content/simulations/blackhole.html</loc>
+    <priority>0.50</priority>
+  </url>
+  <url>
+    <loc>https://maurosthoughts.com/content/games/dead-pixel.html</loc>
+    <priority>0.50</priority>
   </url>
 </urlset>

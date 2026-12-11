@@ -17,5 +17,21 @@ A minimalist, alternative personal blog that unfolds like a manifesto. Features:
 ## Usage
 
 1. Clone the repository
-2. Open `index.html` in a browser
+2. Serve the folder locally (root-relative paths need a server), e.g. `python3 -m http.server`
 3. Or deploy to GitHub Pages / Netlify for live hosting
+
+## Publishing a new essay
+
+Besides the essay page itself, update:
+
+- the carousel card in `index.html`
+- `sitemap.xml` and `feed.xml` (RSS)
+- `images/writings/<slug>.webp` (card, ~900px) and `<slug>-og.jpg` (1200×630 social preview)
+
+## Firestore rules
+
+The thought playground's security rules live in `firestore.rules`. Deploy them with:
+
+```bash
+npx firebase-tools deploy --only firestore:rules
+```

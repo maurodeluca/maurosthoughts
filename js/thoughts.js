@@ -166,10 +166,13 @@ function renderBubbles() {
 
     const remaining = formatTimeLeft(t.expiresAt - Date.now());
 
-    bubble.innerHTML = `
-      <span class="thought-text">${escapeHtml(t.text)}</span>
-      <span class="thought-ttl">${remaining}</span>
-    `;
+    const textEl = document.createElement('span');
+    textEl.className = 'thought-text';
+    textEl.textContent = t.text;
+    const ttlEl = document.createElement('span');
+    ttlEl.className = 'thought-ttl';
+    ttlEl.textContent = remaining;
+    bubble.append(textEl, ttlEl);
 
     // After appear animation ends, lock opacity so drag/release doesn't flash
     bubble.addEventListener('animationend', () => {
@@ -182,9 +185,11 @@ function renderBubbles() {
 
 // ── Brownian motion + collision ──
 const brownianState = new Map();  // el -> { vx, vy }
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 function brownianStep() {
   if (!container) return;
+  if (reducedMotion.matches) { requestAnimationFrame(brownianStep); return; }
   const w = container.offsetWidth;
   const h = container.offsetHeight;
   const jitter   = 0.35;
@@ -398,12 +403,6 @@ function formatTimeLeft(ms) {
   if (hours > 0) return `${hours}h left`;
   if (mins > 0)  return `${mins}m left`;
   return '<1m left';
-}
-
-function escapeHtml(str) {
-  const d = document.createElement('div');
-  d.textContent = str;
-  return d.innerHTML;
 }
 
 // ── Refresh TTL labels every minute ──

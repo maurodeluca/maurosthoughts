@@ -102,8 +102,8 @@ function initHomePage() {
 
     const [threeModule, { GLTFLoader }, { DRACOLoader }] = await Promise.all([
       import('https://unpkg.com/three@0.182.0/build/three.module.js'),
-      import('https://unpkg.com/three@0.182.0/examples/jsm/loaders/GLTFLoader.js?module'),
-      import('https://unpkg.com/three@0.182.0/examples/jsm/loaders/DRACOLoader.js?module')
+      import('https://unpkg.com/three@0.182.0/examples/jsm/loaders/GLTFLoader.js'),
+      import('https://unpkg.com/three@0.182.0/examples/jsm/loaders/DRACOLoader.js')
     ]);
     THREE = threeModule;
 

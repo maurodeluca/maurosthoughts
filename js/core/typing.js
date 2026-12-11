@@ -69,6 +69,9 @@ function typeText(text, element, speed = 40, callback) {
     }
   }
 
+  // Respect reduced-motion: render the full text immediately.
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) typingSkipped = true;
+
   type();
 }
 

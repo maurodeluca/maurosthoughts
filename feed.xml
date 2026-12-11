@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>maurosthoughts</title>
+    <link>https://maurosthoughts.com/</link>
+    <description>Thoughts on work, technology, creativity, and systems.</description>
+    <language>en</language>
+    <atom:link href="https://maurosthoughts.com/feed.xml" rel="self" type="application/rss+xml" />
+    <lastBuildDate>Tue, 09 Jun 2026 00:00:00 +0000</lastBuildDate>
+    <item>
+      <title>anonymity and absence</title>
+      <link>https://maurosthoughts.com/content/writings/anonymity.html</link>
+      <guid isPermaLink="true">https://maurosthoughts.com/content/writings/anonymity.html</guid>
+      <pubDate>Tue, 09 Jun 2026 00:00:00 +0000</pubDate>
+      <description>On anonymity, privacy, and the right to be no one. Identity is a commodity; some ideas grow best in the dark.</description>
+    </item>
+    <item>
+      <title>the cellular paradox</title>
+      <link>https://maurosthoughts.com/content/writings/cancer.html</link>
+      <guid isPermaLink="true">https://maurosthoughts.com/content/writings/cancer.html</guid>
+      <pubDate>Sun, 22 Feb 2026 00:00:00 +0000</pubDate>
+      <description>Cancer is not a bug in the code. It is an emergent property of scalable, self-replicating architecture.</description>
+    </item>
+    <item>
+      <title>a creature in time</title>
+      <link>https://maurosthoughts.com/content/writings/existence.html</link>
+      <guid isPermaLink="true">https://maurosthoughts.com/content/writings/existence.html</guid>
+      <pubDate>Mon, 02 Feb 2026 00:00:00 +0000</pubDate>
+      <description>A short reflection on existence: a brief alignment, awareness lit, the universe briefly noticing itself.</description>
+    </item>
+    <item>
+      <title>manifesto against modern hiring</title>
+      <link>https://maurosthoughts.com/content/writings/manifesto.html</link>
+      <guid isPermaLink="true">https://maurosthoughts.com/content/writings/manifesto.html</guid>
+      <pubDate>Fri, 23 Jan 2026 00:00:00 +0000</pubDate>
+      <description>The hiring system rewards familiarity, penalises rest, and confuses suffering with seriousness.</description>
+    </item>
+  </channel>
+</rss>
